@@ -251,7 +251,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29m";
+var BUILD="2026-12-29n";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -278,7 +278,7 @@ var CFG={
  music:{youtube:"dxytyRy-O1k",title:"BURN IT DOWN",artist:"LINKIN PARK",autoplay:true},
  // Niveles del panel derecho (0-100), oscilan un poco para que se vean vivos
  // Otras ideas: SARCASMO 92 · CAFEÍNA 100 · PLANES SECRETOS 87 · HUMANIDAD 40 · PACIENCIA 3
- stats:[["SALUD",75],["INTELECTO",100],["MALDAD",6,.35],["TECNOLOGÍA",99]],
+ stats:[["SALUD",75],["INTELECTO",100],["MALDAD",6,.5],["TECNOLOGÍA",99]],
  // Juego de la pestaña CLASIFICADO. La clave no se guarda escrita: solo su huella (hash).
  // Para cambiarla, calcula la huella nueva con la función huella() de abajo.
  secret:{hash:"fee150d3",clues:[
