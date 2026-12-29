@@ -52,6 +52,23 @@ body.live .card,body.live .side{transform:translate(0,-50%)}
 /* juego de pistas (pestaña CLASIFICADO) */
 .vault{display:none}
 body.vault-on .vault{display:block}
+.msec,.nsec{display:none}
+body.lay-0 .msec,body.lay-1 .nsec{display:block}
+body:not(.lay-3) .isec,body:not(.lay-3) .nodes{display:none}
+.msec .met{margin-top:4px}
+.net{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.net div{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:.12em;color:var(--dim);border:1px solid rgba(170,195,210,.09);padding:7px 8px}
+.net b{font-weight:400;color:#dfe5ea;letter-spacing:.04em}
+#nsig{color:var(--acc);letter-spacing:0}
+.trk{margin-top:4px;border:1px solid rgba(170,195,210,.09);padding:8px 9px 9px;position:relative;overflow:hidden}
+.trk:after{content:"";position:absolute;left:0;right:0;height:1px;background:var(--acc);opacity:.35;animation:trscan 2.6s linear infinite}
+@keyframes trscan{from{top:0}to{top:100%}}
+.trh{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.14em;color:#dfe5ea}
+.trh em{font-style:normal;color:var(--dim);font-size:8.5px;letter-spacing:.1em}
+.tdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 0 var(--acc);animation:tping 1.4s ease-out infinite}
+@keyframes tping{0%{box-shadow:0 0 0 0 var(--acc-tape)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.trd{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;font-size:9px;letter-spacing:.1em;color:var(--dim)}
+#nlast{font:400 15px/1 var(--mono);letter-spacing:.14em;color:var(--acc);text-shadow:0 0 8px var(--acc-soft)}
 body.vault-on .isec,body.vault-on .nodes{display:none}
 /* cabecera: misma cinta de precaución que la pestaña */
 .vtape{height:6px;margin:16px 0 10px;background:repeating-linear-gradient(-45deg,var(--acc-tape) 0 6px,transparent 6px 12px);background-size:16.97px 16.97px;animation:tape 1.2s linear infinite}
@@ -301,6 +318,16 @@ body.live #boot{opacity:0;visibility:hidden}
  </div>
  <div class="k sec isec">[ INTERESES ]</div>
  <div class="nodes" id="nodes"></div>
+ <div class="msec">
+  <div class="k sec">[ NIVELES ]</div>
+  <div class="met" id="met"></div>
+  <canvas id="spark"></canvas>
+ </div>
+ <div class="nsec">
+  <div class="k sec">[ RED ]</div>
+  <div class="net"><div><span>NODOS ACTIVOS</span><b id="nn">128</b></div><div><span>SEÑAL</span><b id="nsig">▮▮▮▮▯</b></div></div>
+  <div class="trk"><div class="trh"><span><i class="tdot"></i>ÚLTIMA SEÑAL RASTREADA</span><em>[ ORIGEN DESCONOCIDO ]</em></div><div class="trd"><span>SUJETO VISTO POR ÚLTIMA VEZ</span><b id="nlast"></b></div></div>
+ </div>
  <div class="vault" id="vault">
   <div class="vtape"></div>
   <div class="vhd">[ ARCHIVO RESTRINGIDO ]</div>
@@ -323,9 +350,6 @@ body.live #boot{opacity:0;visibility:hidden}
  <div class="k">[ AHORA VIENDO ]</div>
  <div id="lname">—</div>
  <div id="ldesc"></div>
- <div class="k sec">[ NIVELES ]</div>
- <div class="met" id="met"></div>
- <canvas id="spark"></canvas>
 </div>
 
 <div class="hud tabs" id="tabs"></div>
@@ -382,7 +406,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29w";
+var BUILD="2026-12-29z";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -774,7 +798,7 @@ $("dos").addEventListener("click",function(e){if(e.target===this)hideDossier()})
 $("vdos").onclick=function(){manualOn();showDossier()};
 function setLayer(k){
  layer=k;cycleT=0;targets(k);wave=0;seen[k]=1;expediente();
- document.body.classList.toggle("vault-on",k===2);
+ document.body.classList.toggle("vault-on",k===2);if(k===1)trkDecode();[0,1,2,3].forEach(function(i){document.body.classList.toggle("lay-"+i,k===i)});
  [].forEach.call(tabs.children,function(b){b.classList.remove("on");if(+b.dataset.k===k){void b.offsetWidth;b.classList.add("on")}});
  $("lname").textContent=LAYERS[k].name;typeInto($("ldesc"),LAYERS[k].desc,12);
  blip(300+k*90);
@@ -866,7 +890,14 @@ function audioInit(){try{AC=new(window.AudioContext||window.webkitAudioContext)(
  sndOn=true;master.gain.setTargetAtTime(.38,AC.currentTime,.9)}catch(e){}}
 function blip(f){if(!AC||!sndOn)return;var o=AC.createOscillator(),gg=AC.createGain(),t=AC.currentTime;o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+.07);gg.gain.setValueAtTime(.05,t);gg.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(gg);gg.connect(AC.destination);o.start(t);o.stop(t+.17)}
 
-/* ---------- niveles (panel derecho) ---------- */
+/* ---------- red (pestaña NETWORKING) ---------- */
+// NETWORKING: nodos, señal y la fecha de "última vez visto" (la pista 03 la necesita)
+var nN=128,trT=[];$("nlast").textContent=CFG.lastSeen||"";
+// al abrir NETWORKING la fecha se "descifra" como una señal captada
+function trkDecode(){var el=$("nlast"),s=CFG.lastSeen||"",n=0;trT.forEach(clearTimeout);trT=[];
+ (function st(){var o=s.slice(0,n);for(var i=n;i<s.length;i++)o+=(s[i]==="."?".":GLY[Math.random()*GLY.length|0]);el.textContent=o;
+  if(n<s.length){n+=Math.random()<.5?1:0;trT.push(setTimeout(st,55))}})()}
+/* ---------- niveles (pestaña MERCADO) ---------- */
 var met=$("met"),SV=CFG.stats.map(function(s){return s[1]});
 CFG.stats.forEach(function(s,k){met.insertAdjacentHTML("beforeend",'<div><span>'+esc(s[0])+'</span><b id="m'+k+'">'+s[1]+'%</b></div><div class="bar"><i id="b'+k+'"></i></div>')});
 var spark=$("spark"),sg=spark.getContext("2d"),hist=[],mT=0;
@@ -1259,7 +1290,7 @@ function frame(now){
  if(intro&&boom<0){var ht=T-liveT;if(ht<.4&&Math.random()<.5)slices(g,cv,.6,5);if(NSHK>.08&&Math.random()<.85)slices(g,cv,.4+NSHK,Math.round(3+7*NSHK))}
  drawFX(dt);
  if(!drag)pick();drawLabels();
- mT+=dt;if(live&&mT>.3){mT=0;metrics()}
+ mT+=dt;if(live&&mT>.3){mT=0;metrics();nN=clamp(nN+((Math.random()*5|0)-2),118,142);$("nn").textContent=nN;var sg2=3+(Math.random()<.7?1:0)+(Math.random()<.25?1:0);$("nsig").textContent="▮".repeat(Math.min(5,sg2))+"▯".repeat(5-Math.min(5,sg2))}
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
