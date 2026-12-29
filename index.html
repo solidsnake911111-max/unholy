@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UNHOLY · PERFIL_007</title>
+<title>UNHOLY - PERFIL_007</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
@@ -66,12 +66,37 @@ body.vault-on .isec,body.vault-on .nodes{display:none}
 .vform button:hover{background:var(--acc-soft)}
 .vmsg{margin-top:7px;min-height:12px;font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
 .vmsg.no{color:var(--acc)}
-.vmsg.ok{color:#fff}
+.vmsg.ok{color:#3dff6e;text-shadow:0 0 8px rgba(61,255,110,.55),0 0 18px rgba(61,255,110,.25)}
 .vault.solved .vform{display:none}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .vform.shake{animation:shake .4s}
 .deny{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 40%,var(--acc-soft) 100%);opacity:0;transition:opacity .5s}
 body.denied .deny{opacity:1;transition:none}
+/* brecha: al descifrar la clave toda la interfaz falla, se apaga y luego se reinicia */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;display:none}
+body.breach #fx,body.reboot #fx{display:block}
+body.breach .hud,body.breach #music{animation:hudBreach 2s linear both}
+body.reboot .hud,body.reboot #music{animation:hudBack .8s linear both}
+@keyframes hudBreach{
+ 0%{opacity:1;translate:0 0;filter:none;clip-path:none}
+ 5%{translate:-9px 0;filter:drop-shadow(4px 0 rgba(255,0,90,.85)) drop-shadow(-4px 0 rgba(0,255,190,.85))}
+ 9%{translate:7px -2px;clip-path:inset(12% 0 52% 0)}
+ 13%{translate:0 0;clip-path:none;filter:none;opacity:1}
+ 19%{translate:-4px 1px;opacity:.55;filter:drop-shadow(3px 0 rgba(255,0,90,.7))}
+ 23%{opacity:1;translate:0 0;filter:none}
+ 29%{clip-path:inset(38% 0 22% 0);translate:12px 0;filter:drop-shadow(-5px 0 rgba(0,255,190,.8))}
+ 33%{clip-path:none;translate:0 0;filter:none;opacity:.9}
+ 40%{opacity:.25;translate:-3px 0}
+ 44%{opacity:.7;translate:0 0}
+ 60%,100%{opacity:0;filter:blur(2px)}}
+@keyframes hudBack{
+ 0%{opacity:0;filter:brightness(3) blur(2px);clip-path:inset(49% 0 49% 0)}
+ 18%{opacity:1;clip-path:inset(30% 0 30% 0)}
+ 30%{opacity:.3;clip-path:none}
+ 42%{opacity:1;filter:brightness(1.8)}
+ 55%{opacity:.6;translate:-3px 0}
+ 65%{opacity:1;translate:0 0}
+ 100%{opacity:1;filter:none}}
 .quote{border-left:1px solid var(--acc);padding:2px 0 2px 12px;font-size:11.5px;line-height:1.7;color:#dfe5ea;min-height:56px}
 .quote small{display:block;margin-top:6px;font-size:9.5px;letter-spacing:.26em;color:var(--dim)}
 .foot{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;margin-top:14px;padding-top:9px;border-top:1px solid var(--line);font-size:9px;letter-spacing:.1em;color:var(--dim2)}
@@ -166,6 +191,7 @@ body.live #boot{opacity:0;visibility:hidden}
 </head>
 <body>
 <canvas id="c"></canvas>
+<canvas id="fx"></canvas>
 <div class="vign"></div><div class="grain"></div><div class="deny"></div>
 
 <div class="hud tl">
@@ -188,7 +214,7 @@ body.live #boot{opacity:0;visibility:hidden}
  <div class="k sec isec">[ INTERESES ]</div>
  <div class="nodes" id="nodes"></div>
  <div class="vault" id="vault">
-  <div class="k sec">[ PISTAS · DESCIFRA LA CLAVE ]</div>
+  <div class="k sec">[ PISTAS - DESCIFRA LA CLAVE ]</div>
   <div class="pistas" id="pistas"></div>
   <div class="clue" id="clue">Toca una pista para leerla.</div>
   <div class="vform" id="vform"><label for="vin">&gt; CLAVE:</label><input id="vin" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="send" placeholder="_ _ _ _"><button type="button" id="vgo">ENVIAR</button></div>
@@ -207,7 +233,7 @@ body.live #boot{opacity:0;visibility:hidden}
 </div>
 
 <div class="hud tabs" id="tabs"></div>
-<div class="hud hint">ARRASTRA PARA GIRAR · TOCA UNA TORRE</div>
+<div class="hud hint">ARRASTRA PARA GIRAR - TOCA UNA TORRE</div>
 <div id="music">
  <button id="mbtn" aria-label="Reproducir o pausar la canción"><span class="pp" id="mpp">▶</span><span class="eq"><i></i><i></i><i></i></span><span id="mtxt"></span></button>
  <div id="mbox"><button id="mclose" aria-label="Cerrar">×</button><div id="mframe"></div></div>
@@ -230,7 +256,7 @@ var CFG={
  user:"Unbeknownstx",
  id:"1512870116",
  avatar:"https://i0.xat.com/web_gear/chat/GetImage9.php?s&W=240&H=240&U=https://i.imgur.com/1D2ZwJ4.png" /* pasa por el proxy de xat: imgur no deja cargarla directo */,
- coords:"54.42°S · 3.36°E",
+ coords:"54.42°S - 3.36°E",
  interests:["SUSPENSO","ECONOMÍA","HISTORIA","SOSTENIBILIDAD","COCINA","NO PREGUNTES"],
  quoteTitle:"[ EL RESPLANDOR ]",
  quote:"\u201CAlgunos lugares son como las personas: algunos brillan y otros no.\u201D",
@@ -396,7 +422,7 @@ SEC.clues.forEach(function(c,k){var b=document.createElement("button");b.type="b
 function openClue(k){pk=k;[].forEach.call(pistas.children,function(b,i){b.classList.toggle("on",i===k);if(i===k)b.classList.add("seen")});
  typeInto($("clue"),"PISTA 0"+(k+1)+" — "+SEC.clues[k],14);blip(420+k*60)}
 function vaultState(){vault.classList.toggle("solved",solved);
- if(solved){vmsg.className="vmsg ok";vmsg.textContent="ACCESO CONCEDIDO · CLAVE DESCIFRADA"}}
+ if(solved){vmsg.className="vmsg ok";vmsg.textContent="ACCESO CONCEDIDO"}}
 vaultState();
 // sin <form>: xat carga el space en un marco que bloquea el envío de formularios
 function tryKey(){manualOn();
@@ -410,10 +436,12 @@ function deny(){var f=$("vform");vmsg.className="vmsg no";vmsg.textContent="ACCE
  wave=0;blip(140);$("vin").select()}
 function unlock(w){solved=true;try{localStorage.setItem("unholy_clave",SEC.hash)}catch(e){}
  $("vin").blur();vaultState();expediente();blip(660);
- var m=nickMask(w);if(!m)return;
- intro=1;nickTargets(m);tYaw=.12;tPitch=.86;tZoom=1;idle=-5;
- $("lname").textContent=w;$("ldesc").textContent="";
- setTimeout(function(){intro=0;tPitch=.58;idle=0;setLayer(2)},6500)}
+ // explosión: la ciudad se hunde, carga el núcleo, detona y una onda expansiva recorre la cuadrícula
+ // brecha: toda la interfaz falla y se apaga; la secuencia completa la lleva drawFX() y termina sola
+ intro=1;boom=0;BOOMP=[];fxReset();blocks.forEach(function(b){b.ltr=0;b.bh=0});
+ tPitch=.8;tZoom=1;idle=-5;
+ $("lname").textContent="DESCLASIFICADO";$("ldesc").textContent="";
+ document.body.classList.remove("reboot");document.body.classList.add("breach")}
 function setLayer(k){
  layer=k;cycleT=0;targets(k);wave=0;seen[k]=1;expediente();
  document.body.classList.toggle("vault-on",k===2);
@@ -460,8 +488,10 @@ else $("mtxt").innerHTML='<span class="ma">'+esc(CFG.music.artist)+" — </span>
 function placeMusic(){var card=$("card"),want=MOB?card:document.body;if(mus.parentNode!==want)want.appendChild(mus)}
 placeMusic();addEventListener("resize",placeMusic);
 // en PC la tarjeta va centrada, pero nunca encima de la frase y su autor
-function fitCard(){var card=$("card"),tl=document.querySelector(".tl");
- if(innerWidth<=720){card.style.top="";return}
+function fitCard(){var card=$("card"),tl=document.querySelector(".tl"),q=document.querySelector(".qtop");
+ if(innerWidth<=720){card.style.top="";q.style.maxWidth="";return}
+ // la frase termina donde termina la tarjeta
+ q.style.maxWidth=Math.round(card.offsetLeft+card.offsetWidth-q.getBoundingClientRect().left)+"px";
  var minTop=tl.getBoundingClientRect().bottom+18+card.offsetHeight/2;
  card.style.top=Math.max(innerHeight/2,minTop)+"px"}
 fitCard();addEventListener("resize",fitCard);
@@ -591,8 +621,8 @@ function drawBlocksWrap(scanR){
   var fog=clamp((b.dz-zmin)/(zmax-zmin+1e-6),0,1)*.55;
   var lit=MONO?LIT:acc,t=clamp(.07+.5*kh,0,1);
   var col=[mix(BASE[0],lit[0],t),mix(BASE[1],lit[1],t),mix(BASE[2],lit[2],t)];
-  var hi=clamp(b.glow+(isSel?.6+.15*Math.sin(T*3.5):isTw?.12:0)+(hov?.4:0)+ramp*(b.heat||0)*kh*1.5+(b.ltr||0)*introA*.85,0,.9);
-  var hc=(ramp>.5&&!isSel)?heatC:acc;
+  var hi=clamp(b.glow+(isSel?.6+.15*Math.sin(T*3.5):isTw?.12:0)+(hov?.4:0)+ramp*(b.heat||0)*kh*1.5+(b.ltr||0)*introA*.85+(b.bh||0),0,.95);
+  var hc=(b.bh>.05)?mixC(acc,HOT,clamp(b.bh*1.2,0,1)):(ramp>.5&&!isSel)?heatC:acc;
   for(var q=0;q<3;q++){col[q]=mix(mix(col[q],hc[q],hi),BG[q],fog)}
   for(var s=0;s<4;s++){var F=SIDES[s];if(h>.04&&F[2]*sY+F[3]*cY<0){
     var sh=.28+.34*((F[2]*.6+F[3]*.8+1)/2);
@@ -671,26 +701,192 @@ function pick(){
  cv.classList.toggle("pt",!!(hover&&hover.tw>=0&&layer===3));
 }
 
+/* ---------- explosión al descifrar la clave ---------- */
+var boom=-1,BOOMP=[],RAIN=[],HOT=[226,255,232],GREEN=[61,255,110],BOOM_T=1.9,GLY="01ABCDEF#<>/{}=$アカサタナ7Z";
+function rndG(){return GLY.charAt(Math.floor(Math.random()*GLY.length))}
+/* ---- capa de efectos a pantalla completa (por encima de toda la interfaz) ---- */
+var fx=document.getElementById("fx"),fg=fx.getContext("2d"),FXP=[],FXS={};
+function fxSize(){fx.width=W*DPR;fx.height=H*DPR;fg.setTransform(DPR,0,0,DPR,0,0)}
+fxSize();addEventListener("resize",fxSize);
+function smooth(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+function fxReset(){FXP=[];RAIN=[];FXS={};fg.clearRect(0,0,W,H)}
+// franjas desplazadas sobre cualquier lienzo
+function slices(ctx,can,amt,n){var cw=can.width,ch=can.height,d=DPR;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ for(var k=0;k<n;k++){var y=Math.floor(Math.random()*ch),h=Math.max(2*d,Math.floor((4+Math.random()*40)*d*amt)),dx=Math.round((Math.random()-.5)*90*d*amt);
+  if(y+h>ch)h=ch-y;if(h<1)continue;ctx.drawImage(can,0,y,cw,h,dx,y,cw,h)}
+ ctx.restore()}
+// lluvia de código en toda la pantalla; al final colapsa en espiral hacia el centro
+function fxRain(t){
+ var cx=W/2,cy=H/2,colW=MOB?13:15;
+ if(!RAIN.length)for(var x=colW/2;x<W;x+=colW)RAIN.push({x:x+(Math.random()-.5)*3,y:-Math.random()*H*1.2,sp:(MOB?380:520)+Math.random()*700,
+  n:8+Math.floor(Math.random()*18),ch:[],ph:Math.random()*6.28});
+ var inA=smooth((t-.3)/.45),k0=1.25,col=Math.pow(clamp((t-k0)/(BOOM_T-k0),0,1),2),fs=MOB?12:14;
+ fg.font="500 "+fs+"px 'JetBrains Mono',monospace";fg.textAlign="center";fg.textBaseline="middle";
+ for(var k=0;k<RAIN.length;k++){var r=RAIN[k];r.y+=r.sp*(1/60);if(r.y-r.n*fs>H)r.y=-Math.random()*80;
+  for(var q=0;q<r.n;q++){if(!r.ch[q]||Math.random()<.05)r.ch[q]=rndG();
+   var y=r.y-q*fs*1.1;if(y<-20||y>H+20)continue;
+   var x=r.x,dx=x-cx,dy=y-cy,ang=col*(3+r.ph*.3),sc=1-col,
+    rx=cx+(dx*Math.cos(ang)-dy*Math.sin(ang))*sc,ry=cy+(dx*Math.sin(ang)+dy*Math.cos(ang))*sc;
+   var a=(q?.8*(1-q/r.n):1)*inA;if(a<.03)continue;
+   fg.fillStyle=q?rgba(GREEN,a*.85):rgba(HOT,a);fg.fillText(r.ch[q],rx,ry)}}
+ // núcleo que se condensa en el centro
+ if(col>0){var rr=20+col*Math.min(W,H)*.22,gr=fg.createRadialGradient(cx,cy,0,cx,cy,rr);
+  gr.addColorStop(0,rgba(HOT,.9*col));gr.addColorStop(.4,rgba(GREEN,.45*col));gr.addColorStop(1,rgba(GREEN,0));
+  fg.globalCompositeOperation="lighter";fg.fillStyle=gr;fg.fillRect(cx-rr,cy-rr,rr*2,rr*2);fg.globalCompositeOperation="source-over"}
+}
+// texto que se descifra letra a letra
+function fxDecode(msg,tt,t0,step,y,fs,sp,col){
+ var x0=W/2-(msg.length-1)*sp/2,n=0;
+ fg.font="700 "+fs+"px 'JetBrains Mono',monospace";fg.textAlign="center";fg.textBaseline="middle";
+ for(var i=0;i<msg.length;i++){if(msg[i]===" ")continue;var lock=t0+i*step+(((i*7)%5)*.03),done=tt>=lock,x=x0+i*sp;
+  if(tt<t0-.15)continue;
+  var ch=done?msg[i]:rndG(),jit=done?0:(Math.random()-.5)*fs*.35;
+  if(done){n++;if(tt<lock+.1){fg.fillStyle=rgba(HOT,1);fg.fillText(ch,x,y)}
+   fg.fillStyle=rgba(col,1);fg.fillText(ch,x,y);
+   if(Math.random()<.03){fg.fillStyle=rgba([255,0,90],.6);fg.fillText(ch,x+3,y);fg.fillStyle=rgba([0,255,200],.6);fg.fillText(ch,x-3,y)}}
+  else{fg.fillStyle=rgba(col,.55);fg.fillText(ch,x+jit*.4,y+jit)}}
+ return n}
+function drawFX(dt){
+ if(boom<0)return;var t=boom,cx=W/2,cy=H/2;
+ fg.clearRect(0,0,W,H);
+ if(t<BOOM_T){
+  // la pantalla se oscurece y empieza a fallar
+  fg.fillStyle="rgba(1,4,2,"+(.82*smooth((t-.25)/.7))+")";fg.fillRect(0,0,W,H);
+  if(t<.5&&Math.random()<.5){fg.fillStyle=rgba(GREEN,.25);fg.fillRect(0,Math.random()*H,W,1+Math.random()*3)}
+  fxRain(t);
+  var amt=t<.6?(Math.random()<.35?.6:0):(Math.random()<.15?.35:0);if(amt)slices(fg,fx,amt,3+Math.round(Math.random()*4));
+  return}
+ var tt=t-BOOM_T;
+ if(!FXS.det){FXS.det=1; // detonación en el centro de la pantalla
+  for(var k=0;k<(MOB?150:240);k++){var a=Math.random()*Math.PI*2,sp=(.35+Math.random())*Math.max(W,H)*1.1;
+   FXP.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,L:.9+Math.random()*1.4,ch:rndG(),s:(MOB?10:12)+Math.random()*16,w:Math.random()<.3})}}
+ // fondo oscuro que se va abriendo para dejar ver la ciudad estallando
+ var dk=tt<.15?.82:Math.max(0,.55-.25*tt)*(1-smooth((tt-2.3)/.6));
+ fg.fillStyle="rgba(1,4,2,"+dk+")";fg.fillRect(0,0,W,H);
+ fg.globalCompositeOperation="lighter";
+ // destello
+ var fl=Math.max(0,1-tt/.5);if(fl>0){fg.fillStyle=rgba(HOT,.95*fl*fl);fg.fillRect(0,0,W,H)}
+ // anillos de choque que cruzan toda la pantalla
+ for(var q=0;q<3;q++){var rr=tt*Math.max(W,H)*1.25-q*70,al=(1-tt/1.5)*(q?.5:.95);if(rr<=0||al<=0)continue;
+  fg.beginPath();fg.arc(cx,cy,rr,0,Math.PI*2);fg.strokeStyle=rgba(q?GREEN:HOT,al);fg.lineWidth=q?1.5:4;fg.stroke()}
+ fg.lineWidth=1;
+ // caracteres disparados en todas direcciones
+ fg.textAlign="center";fg.textBaseline="middle";
+ for(var k=0;k<FXP.length;k++){var d=FXP[k];if(d.l>d.L)continue;d.l+=dt;var dr=Math.pow(.12,dt);d.vx*=dr;d.vy*=dr;d.vy+=60*dt;
+  d.x+=d.vx*dt;d.y+=d.vy*dt;var a=1-d.l/d.L;
+  fg.font="600 "+Math.round(d.s)+"px 'JetBrains Mono',monospace";fg.fillStyle=rgba(d.w?HOT:GREEN,a);fg.fillText(d.ch,d.x,d.y)}
+ fg.globalCompositeOperation="source-over";
+ // mensaje gigante
+ var end=3.1,out=1-smooth((tt-(end-.5))/.5);
+ if(tt>.25&&tt<end){fg.globalAlpha=out;
+  var msg="ACCESO CONCEDIDO",fs=Math.min(MOB?30:78,W*.92/(msg.length*.74)),sp=fs*.74,y=cy-fs*.25;
+  fxDecode(msg,tt,.4,.055,y,fs,sp,GREEN);
+  var sub="EXPEDIENTE 007 DESCLASIFICADO",fs2=Math.max(9,fs*.2),sp2=fs2*.95;
+  fxDecode(sub,tt,1.25,.025,y+fs*.95,fs2,sp2,[200,255,215]);
+  // marco que se cierra alrededor del mensaje
+  var bw=msg.length*sp*.56+fs*.4,bh=fs*1.15,gw=smooth((tt-.3)/.5),ox=cx,oy=y+fs*.3,cl=Math.min(30,fs*.5);
+  fg.strokeStyle=rgba(GREEN,.85);fg.lineWidth=2;fg.beginPath();
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){var px=ox+s[0]*bw*(1.4-.4*gw),py=oy+s[1]*bh*(1.4-.4*gw);
+   fg.moveTo(px,py-s[1]*cl);fg.lineTo(px,py);fg.lineTo(px-s[0]*cl,py)});
+  fg.stroke();fg.lineWidth=1;
+  // línea que barre el mensaje
+  var sy=oy-bh+((tt*1.3)%1)*bh*2;fg.fillStyle=rgba(GREEN,.25);fg.fillRect(ox-bw,sy,bw*2,2);
+  fg.globalAlpha=1}
+ // glitch fuerte tras la detonación y tirones sueltos después
+ var g2=tt<.7?1-tt/.7*.5:(Math.random()<.1*(1-smooth((tt-1)/2))?.45:0);
+ if(g2>0)slices(fg,fx,g2,4+Math.round(6*g2));
+ // la interfaz vuelve con un parpadeo de reinicio
+ if(tt>2.6&&!FXS.reb){FXS.reb=1;document.body.classList.remove("breach");document.body.classList.add("reboot")}
+ if(tt>3.45){var b=document.body;b.classList.remove("reboot");boom=-1;intro=0;tPitch=.58;idle=0;fxReset();setLayer(2)}
+}function mixC(a,c,t){return[mix(a[0],c[0],t),mix(a[1],c[1],t),mix(a[2],c[2],t)]}
+function boomStep(dt){
+ boom+=dt;var t=boom;
+ if(t<BOOM_T){ // carga: todo se hunde y el núcleo empieza a brillar y temblar
+  var c=t/BOOM_T;
+  for(var k=0;k<blocks.length;k++){var b=blocks[k],core=Math.exp(-b.d*b.d/3);
+   b.tg=.03+core*c*1.6*(1+.25*Math.sin(T*40+k));b.bh=core*c*.9}
+  return}
+ var tt=t-BOOM_T,R=tt*12,fade=Math.exp(-tt*.9);
+ if(!BOOMP.length){blip(90);acc=GREEN.slice(); // detonación: la ciudad pasa a verde terminal y salta en pedazos de código
+  for(var k=0;k<260;k++){var a=Math.random()*Math.PI*2,sp=4+Math.random()*13,up=3+Math.random()*13;
+   BOOMP.push({x:Math.cos(a)*.6,y:.6,z:Math.sin(a)*.6,px:0,py:.6,pz:0,vx:Math.cos(a)*sp,vy:up,vz:Math.sin(a)*sp,
+    l:0,L:1.4+Math.random()*1.8,s:1+Math.random()*2.2,w:Math.random()<.35,
+    ch:Math.random()<.55?rndG():""})}}
+ for(var k=0;k<blocks.length;k++){var b=blocks[k],wd=b.d-R,ring=Math.exp(-wd*wd/1.6),core=Math.exp(-b.d*b.d/5)*Math.exp(-tt*1.4);
+  b.tg=.04+ring*5.5*fade+core*9+(.03*b.n);b.bh=clamp(ring*fade*1.1+core*1.2,0,1)}
+}
+function drawBoom(dt){
+ if(boom<0)return;var t=boom;
+ g.globalCompositeOperation="lighter";
+ var c0=P(0,.4,0);
+ if(t<BOOM_T){var c=t/BOOM_T,r=S*(1+4*c),gr=g.createRadialGradient(c0[0],c0[1],0,c0[0],c0[1],r);
+  gr.addColorStop(0,rgba(HOT,.55*c));gr.addColorStop(1,rgba(GREEN,0));g.fillStyle=gr;g.fillRect(c0[0]-r,c0[1]-r,r*2,r*2)}
+ else{var tt=t-BOOM_T,R=tt*12,fade=Math.exp(-tt*.9);
+  var r=S*(3+tt*10),gr=g.createRadialGradient(c0[0],c0[1],0,c0[0],c0[1],r);
+  gr.addColorStop(0,rgba(HOT,.6*Math.exp(-tt*1.6)));gr.addColorStop(.35,rgba(acc,.35*Math.exp(-tt*1.3)));gr.addColorStop(1,rgba(acc,0));
+  g.fillStyle=gr;g.fillRect(c0[0]-r,c0[1]-r,r*2,r*2);
+  // anillos de la onda expansiva sobre el suelo
+  for(var q=0;q<2;q++){var rr=R-q*2.2;if(rr<=0||rr>N)continue;g.beginPath();
+   for(var k=0;k<=72;k++){var a=k/72*Math.PI*2,p=P(Math.cos(a)*rr,.05,Math.sin(a)*rr);k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
+   g.strokeStyle=rgba(q?acc:HOT,(q?.45:.8)*fade);g.lineWidth=q?1:2;g.stroke()}
+  g.lineWidth=1;
+  // escombros con estela
+  for(var k=0;k<BOOMP.length;k++){var d=BOOMP[k];if(d.l>d.L)continue;d.l+=dt;
+   d.px=d.x;d.py=d.y;d.pz=d.z;d.vy-=16*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;
+   if(d.y<0){d.y=0;d.vy*=-.35;d.vx*=.55;d.vz*=.55}
+   var a=1-d.l/d.L,p=P(d.x,d.y,d.z),pp=P(d.px,d.py,d.pz),col=d.w?HOT:mixC(HOT,acc,1-a);
+   if(d.ch){g.font="600 "+Math.round(8+d.s*2.5)+"px 'JetBrains Mono',monospace";g.fillStyle=rgba(col,.95*a);g.fillText(d.ch,p[0],p[1]);continue}
+   g.strokeStyle=rgba(col,.55*a);g.beginPath();g.moveTo(pp[0],pp[1]);g.lineTo(p[0],p[1]);g.stroke();
+   g.fillStyle=rgba(col,.95*a);g.fillRect(p[0]-d.s/2,p[1]-d.s/2,d.s,d.s)}
+ }
+ g.globalCompositeOperation="source-over";
+}
+// glitch de pantalla: franjas desplazadas, imagen desdoblada y líneas de barrido
+function glitch(){
+ if(boom<0)return;var t=boom,amt;
+ if(t<BOOM_T)amt=Math.random()<.18?.35*t/BOOM_T:0; // tirones sueltos mientras carga
+ else{var tt=t-BOOM_T;amt=tt<.6?1-tt/.6*.5:Math.random()<.12*Math.exp(-(tt-.6)*1.2)?.4:0}
+ if(amt<=0)return;
+ var cw=cv.width,ch=cv.height,d=DPR;
+ g.save();g.setTransform(1,0,0,1,0,0);
+ // imagen desdoblada (fantasma desplazado)
+ g.globalCompositeOperation="lighter";g.globalAlpha=.22*amt;
+ g.drawImage(cv,Math.round(6*amt*d),0);g.drawImage(cv,-Math.round(5*amt*d),0);
+ g.globalAlpha=1;g.globalCompositeOperation="source-over";
+ // franjas horizontales desplazadas
+ var n=Math.round(2+7*amt);
+ for(var k=0;k<n;k++){var y=Math.floor(Math.random()*ch),h=Math.max(2*d,Math.floor((4+Math.random()*34)*d*amt)),dx=Math.round((Math.random()-.5)*70*d*amt);
+  if(y+h>ch)h=ch-y;if(h<1)continue;g.drawImage(cv,0,y,cw,h,dx,y,cw,h)}
+ // líneas de barrido verdes
+ g.globalCompositeOperation="lighter";
+ for(var k=0;k<Math.round(1+3*amt);k++){g.fillStyle=rgba(GREEN,.18*amt);g.fillRect(0,Math.floor(Math.random()*ch),cw,Math.max(1,Math.floor(d*(1+Math.random()*2))))}
+ g.restore()}
 function frame(now){
  var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  idle+=dt;if(!drag&&idle>2.5)tYaw+=dt*.05;
  var e5=Math.min(1,dt*5);yaw+=(tYaw-yaw)*e5;pitch+=(tPitch-pitch)*e5;zoom+=(tZoom-zoom)*e5;
- var L=accOf(layer),e=Math.min(1,dt*2.2);
+ var L=(boom>=BOOM_T)?GREEN:accOf(layer),e=Math.min(1,dt*2.2);
  for(var k=0;k<3;k++)acc[k]+=(L[k]-acc[k])*e;
  var on=!intro;
  ramp+=((on&&layer===2?1:0)-ramp)*e;arcA+=((on&&(layer===2||layer===3)?1:0)-arcA)*e;labA+=((on&&layer===3&&live?1:0)-labA)*e;mobA+=((on&&layer===1?1:0)-mobA)*e;
  introA+=((intro?1:0)-introA)*e;
  if(!MONO)document.documentElement.style.setProperty("--acc",rgba(acc,1));
  if(wave>=0){wave+=dt*14;if(wave>N)wave=-1}
+ if(boom>=0)boomStep(dt);else if(blocks[0].bh!==undefined)for(var k=0;k<blocks.length;k++)blocks[k].bh*=Math.max(0,1-dt*3);
  for(var k=0;k<blocks.length;k++){var bb=blocks[k],tg=bb.tg;
   if(!live)tg=.03+.06*bb.n;else if(T-liveT<bb.d*.06)tg=.03;
-  bb.h+=(tg-bb.h)*Math.min(1,dt*(live?3:2))}
+  bb.h+=(tg-bb.h)*Math.min(1,dt*(boom>=0?10:live?3:2))}
  if(live&&!intro&&!manual&&CFG.autoCycle){cycleT+=dt;if(cycleT>CFG.autoCycle)setLayer(nextLayer())}
  g.clearRect(0,0,W,H);g.fillStyle="#060708";g.fillRect(0,0,W,H);
  setCam();
+ // temblor de cámara durante la explosión
+ var shk=boom<0?0:boom<BOOM_T?boom/BOOM_T*2:9*Math.exp(-(boom-BOOM_T)*2.2);
+ g.save();if(shk>.1)g.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
  var scanR=(T*2.6)%(N*.75);
  FP+=((layer===1?.46:.68)-FP)*e;
- drawGround(scanR);drawAgents(dt,false);drawBlocksWrap(scanR);drawAgents(0,true);drawArcs();drawDust(dt);
+ drawGround(scanR);drawAgents(dt,false);drawBlocksWrap(scanR);drawAgents(0,true);drawArcs();drawDust(dt);drawBoom(dt);
+ g.restore();glitch();drawFX(dt);
  if(!drag)pick();drawLabels();
  mT+=dt;if(live&&mT>.3){mT=0;metrics()}
  requestAnimationFrame(frame);
