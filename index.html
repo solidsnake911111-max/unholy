@@ -251,7 +251,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29c";
+var BUILD="2026-12-29d";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -710,7 +710,7 @@ function pick(){
 }
 
 /* ---------- explosión al descifrar la clave ---------- */
-var boom=-1,BOOMP=[],RAIN=[],HOT=[226,255,232],GREEN=[61,255,110],BOOM_T=1.9,GLY="0101010110ABCDEF0123456789#$>_{}[]/=;:*&%";
+var boom=-1,BOOMP=[],RAIN=[],HOT=[226,255,232],GREEN=[61,255,110],BOOM_T=4.2,GLY="0101010110ABCDEF0123456789#$>_{}[]/=;:*&%";
 function rndG(){return GLY.charAt(Math.floor(Math.random()*GLY.length))}
 /* ---- capa de efectos a pantalla completa (por encima de toda la interfaz) ---- */
 var fx=document.getElementById("fx"),fg=fx.getContext("2d"),FXP=[],FXS={};
@@ -729,7 +729,7 @@ function fxRain(t){
  var cx=W/2,cy=H/2,colW=MOB?13:15;
  if(!RAIN.length)for(var x=colW/2;x<W;x+=colW)RAIN.push({x:x+(Math.random()-.5)*3,y:-Math.random()*H*1.2,sp:(MOB?380:520)+Math.random()*700,
   n:8+Math.floor(Math.random()*18),ch:[],ph:Math.random()*6.28});
- var inA=smooth((t-.3)/.45),k0=1.25,col=Math.pow(clamp((t-k0)/(BOOM_T-k0),0,1),2),fs=MOB?12:14;
+ var inA=smooth((t-.3)/.45),k0=BOOM_T-.7,col=Math.pow(clamp((t-k0)/(BOOM_T-k0),0,1),2),fs=MOB?12:14;
  fg.font="500 "+fs+"px 'JetBrains Mono',monospace";fg.textAlign="center";fg.textBaseline="middle";
  for(var k=0;k<RAIN.length;k++){var r=RAIN[k];r.y+=r.sp*(1/60);if(r.y-r.n*fs>H)r.y=-Math.random()*80;
   for(var q=0;q<r.n;q++){if(!r.ch[q]||Math.random()<.05)r.ch[q]=rndG();
@@ -747,11 +747,11 @@ function fxRain(t){
 var TERM=["> root@unholy:~# ./brecha --objetivo PERFIL_007",
  "> ESCANEANDO PUERTOS ........... 22 80 443",
  "> SALTANDO CORTAFUEGOS ......... OK",
- "> INYECTANDO CLAVE ............. ****",
+ "> INGRESANDO CLAVE ............. ****",
  "> DESCIFRANDO EXPEDIENTE ....... 100%",
  "> ACCESO ROOT .................. CONCEDIDO"];
 function fxTerm(t){
- var t0=.2,cps=200,fs=MOB?9.5:12,lh=fs*1.6,x=MOB?14:28,y=MOB?H*.14:H*.16,n=Math.floor(Math.max(0,t-t0)*cps),w=0;
+ var t0=.2,cps=85,fs=MOB?9.5:12,lh=fs*1.6,x=MOB?14:28,y=MOB?H*.14:H*.16,n=Math.floor(Math.max(0,t-t0)*cps),w=0;
  fg.font="500 "+fs+"px 'JetBrains Mono',monospace";fg.textAlign="left";fg.textBaseline="middle";
  for(var i=0;i<TERM.length;i++)w=Math.max(w,fg.measureText(TERM[i]).width);
  if(n<=0)return;
@@ -783,7 +783,7 @@ function drawFX(dt){
   fg.fillStyle="rgba(1,4,2,"+(.82*smooth((t-.25)/.7))+")";fg.fillRect(0,0,W,H);
   if(t<.5&&Math.random()<.5){fg.fillStyle=rgba(GREEN,.25);fg.fillRect(0,Math.random()*H,W,1+Math.random()*3)}
   fxRain(t);fxTerm(t);
-  var amt=t<.6?(Math.random()<.35?.6:0):(Math.random()<.15?.35:0);if(amt)slices(fg,fx,amt,3+Math.round(Math.random()*4));
+  var amt=t<.6?(Math.random()<.35?.6:0):(Math.random()<(t>BOOM_T-.7?.2:.04)?.3:0);if(amt)slices(fg,fx,amt,3+Math.round(Math.random()*4));
   return}
  var tt=t-BOOM_T;
  if(!FXS.det){FXS.det=1; // detonación en el centro de la pantalla
@@ -873,7 +873,7 @@ function drawBoom(dt){
 // glitch de pantalla: franjas desplazadas, imagen desdoblada y líneas de barrido
 function glitch(){
  if(boom<0)return;var t=boom,amt;
- if(t<BOOM_T)amt=Math.random()<.18?.35*t/BOOM_T:0; // tirones sueltos mientras carga
+ if(t<BOOM_T)amt=Math.random()<(t>BOOM_T-.7?.25:.05)?.35:0; // tirones sueltos mientras carga
  else{var tt=t-BOOM_T;amt=tt<.6?1-tt/.6*.5:Math.random()<.12*Math.exp(-(tt-.6)*1.2)?.4:0}
  if(amt<=0)return;
  var cw=cv.width,ch=cv.height,d=DPR;
