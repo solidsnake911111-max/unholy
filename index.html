@@ -251,7 +251,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29e";
+var BUILD="2026-12-29k";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -325,11 +325,11 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=inne
 addEventListener("resize",resize);resize();
 
 /* ---------- ciudad ---------- */
-var N=26,HALF=N/2,FP=.68;
+var N=32,HALF=N/2,FP=.68;
 var blocks=[];
 for(var i=0;i<N;i++)for(var j=0;j<N;j++){var x=i-(N-1)/2,z=j-(N-1)/2;
  blocks.push({i:i,j:j,x:x,z:z,h:0,tg:0,n:fbm(i,j),r:hash(i*3.1,j*7.7),d:Math.hypot(x,z),glow:0,tw:-1,dz:0,sx:0,sy:0})}
-var TOWERS=[[5,7],[19,5],[11,19],[21,17],[4,20],[14,11]].slice(0,Math.max(1,Math.min(6,CFG.interests.length)));
+var TOWERS=[[8,10],[22,8],[14,22],[24,20],[7,23],[17,14]].slice(0,Math.max(1,Math.min(6,CFG.interests.length)));
 TOWERS.forEach(function(t,k){blocks[t[0]*N+t[1]].tw=k});
 var HS=[[-6.5,-4.5],[6.5,6.5],[7.5,-6.5],[-5.5,7.5],[.5,.5]];
 // bloque real más cercano a cada punto caliente (para anclar los arcos a azoteas)
@@ -400,8 +400,51 @@ var FONT7={U:"101101101101101101111",N:"101111111111101101101",H:"10110110111110
 function glyph7(ch){if(FONT7[ch])return FONT7[ch];var f=FONT[ch];if(!f)return null;
  // si no hay versión alta, estira la de 3x5 repitiendo las filas 2 y 4
  return f.slice(0,3)+f.slice(3,6)+f.slice(3,6)+f.slice(6,9)+f.slice(9,12)+f.slice(9,12)+f.slice(12,15)}
+// letras clásicas de 5x7 (como un panel LED): las más legibles
+var FONT5={U:"10001100011000110001100011000101110",N:"10001100011100110101100111000110001",H:"10001100011000111111100011000110001",O:"01110100011000110001100011000101110",L:"10000100001000010000100001000011111",Y:"10001100010101000100001000010000100",
+ A:"01110100011000111111100011000110001",E:"11111100001000011110100001000011111",S:"01111100001000001110000010000111110",T:"11111001000010000100001000010000100",I:"01110001000010000100001000010001110",R:"11110100011000111110101001001010001",M:"10001110111010110001100011000110001",K:"10001100101010011000101001001010001",X:"10001100010101000100010101000110001",
+ B:"11110100011000111110100011000111110",C:"01110100011000010000100001000101110",D:"11110100011000110001100011000111110",G:"01110100011000010111100011000101111",P:"11110100011000111110100001000010000",V:"10001100011000110001100010101000100",W:"10001100011000110101101011010101010",Z:"11111000010001000100010001000011111"};
+// el nick en dos líneas (UNH / OLY.), con letras de 5 de ancho
+function nickMask5(s){
+ for(var c=0;c<s.length;c++)if(!FONT5[s[c]])return null;
+ var lines=s.length>4?[s.slice(0,Math.ceil(s.length/2)),s.slice(Math.ceil(s.length/2))]:[s];
+ var lw=lines.map(function(l){return l.length*6-1}),last=lw.length-1,tw=Math.max.apply(null,lw.map(function(w,k){return k===last?w+2:w}));
+ var th=lines.length*7+(lines.length-1)*2;if(tw>N||th>N)return null;
+ var i0=Math.floor((N-tw)/2),jt=Math.floor((N-th)/2)+th-1,m={};
+ lines.forEach(function(l,li){var top=jt-li*9;
+  for(var c=0;c<l.length;c++){var f=FONT5[l[c]];
+   for(var r=0;r<7;r++)for(var q=0;q<5;q++)if(f[r*5+q]==="1")m[(i0+c*6+q)*N+(top-r)]={d:.35+li*.6+c*.15+r*.015,dot:0}}
+  if(li===last)m[(i0+lw[li]+1)*N+(top-6)]={d:.35+li*.6+l.length*.15+.3,dot:1}});
+ return m}
+// letras de 4x7 en una sola línea: UNHOLY. entero
+var FONT4={U:"1001100110011001100110010110",N:"1001110111011011101110011001",H:"1001100110011111100110011001",O:"0110100110011001100110010110",L:"1000100010001000100010001111",Y:"1001100110010110011001100110",
+ A:"0110100110011111100110011001",E:"1111100010001110100010001111",S:"0111100010000110000100011110",T:"1111011001100110011001100110",I:"1110010001000100010001001110",R:"1110100110011110101010011001",M:"1001111111111001100110011001",X:"1001100101100110011010011001"};
+// entrada hacker: los bloques del nick se encienden uno a uno, en orden aleatorio, y se descifran
+var ST_Y=9,ST_V=15,DOT_T=2.6,NKL=[],NKR=[],NST=[],NPULSE=0,NSHK=0,NFL=0,nkDone=0,nkEnd=0,NKB={z:0},DCY={};
+function nickMask4(s){
+ for(var c=0;c<s.length;c++)if(!FONT4[s[c]])return null;
+ var tw=s.length*5-1,lg=FONT4[s[s.length-1]],dc=lg[27]==="0"?tw:tw+1,tot=dc+1;
+ if(tot>N)return null;
+ var i0=Math.floor((N-tot)/2),jt=Math.floor((N-7)/2)+6,m={},C=(N-1)/2;NKL=[];NST=[];
+ NKB.z=(jt-6)-C;
+ for(var c=0;c<s.length;c++){var f=FONT4[s[c]],c0=i0+c*5;
+  for(var q=0;q<4;q++){
+   // una columna de código por columna de letra; cae en orden aleatorio
+   var col=c0+q;
+   for(var r=0;r<7;r++)if(f[r*4+q]==="1"){var d=.4+Math.pow(Math.random(),.55)*1.9;m[col*N+(jt-r)]={d:d,dot:0,set:d+.4+Math.random()*.5}}}}
+ // el punto rojo cae el último y detona el impacto
+ m[(i0+dc)*N+(jt-6)]={d:DOT_T,dot:1,set:DOT_T};
+ NKL.push({d:DOT_T,dot:1,f:0});
+ // señuelos: bloques falsos cerca del nombre que se encienden y se apagan para despistar
+ DCY={};var cand=[];
+ for(var i=Math.max(0,i0-2);i<Math.min(N,i0+tot+2);i++)for(var j=Math.max(0,jt-8);j<Math.min(N,jt+3);j++)if(!m[i*N+j])cand.push(i*N+j);
+ for(var k=0;k<Math.min(cand.length,MOB?55:70);k++){var x=Math.floor(Math.random()*cand.length),id=cand.splice(x,1)[0],on=.3+Math.random()*1.6;
+  DCY[id]={on:on,off:Math.min(2.3,on+.35+Math.random()*.6)}}
+ return m}
 function nickMask(str){
  var s=String(str||CFG.nick).toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g,"").slice(0,6),w=s.length*4-1,dot=w+2<=N;
+ var m4=s&&nickMask4(s);if(m4)return m4;
+ var m5=s&&nickMask5(s);if(m5)return m5;
  if(!s||w>N)return null;
  var i0=Math.floor((N-(dot?w+2:w))/2),j0=Math.floor((N-7)/2),m={};
  for(var c=0;c<s.length;c++){var f=glyph7(s[c]);if(!f)continue;
@@ -419,8 +462,60 @@ function drawNickGlow(){
  var on=clamp((T-liveT-.4)/1.2,0,1)*introA;
  g.save();g.globalCompositeOperation="lighter";g.translate(c[0],c[1]);g.rotate(ang);g.scale(1,ry/rx);
  var gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,rgba(NKC,.13*on));gr.addColorStop(.5,rgba(NKC,.04*on));gr.addColorStop(1,rgba(NKC,0));
- g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,6.2832);g.fill();g.restore()}
-function nickTargets(m){m=m||MASK;blocks.forEach(function(b,k){var v=m&&m[k];b.ltr=v?1:0;b.ld=v?v.d:0;b.ldot=v?v.dot:0;b.tg=v?(v.dot?1.1:2.1):.04+.04*b.n})}
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,6.2832);g.fill();g.restore();
+ // ondas de luz en el suelo: una por letra y una grande con el punto
+ g.save();g.globalCompositeOperation="lighter";
+ for(var k=NKR.length-1;k>=0;k--){var R=NKR[k],age=T-R.t,life=R.big?1.8:.9;if(age>life){NKR.splice(k,1);continue}
+  var rad=R.big?.5+age*26:.4+age*7,al=Math.pow(1-age/life,1.6)*introA;
+  g.beginPath();for(var s=0;s<=48;s++){var an=s/48*6.2832,p=P(R.x+Math.cos(an)*rad,0,R.z+Math.sin(an)*rad);s?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
+  g.lineWidth=R.big?2.2:1.4;g.strokeStyle=rgba(R.big?acc:NKC,(R.big?.8:.55)*al);g.stroke()}
+ g.lineWidth=1;g.restore()}
+// capa hacker de la entrada: lluvia 3D, letras que se descifran, terminal y destello
+// terminal con colores de consola: cada línea va en trozos [texto, color]
+var TC={g:[61,255,110],w:[222,230,234],d:[105,116,122],b:[96,176,255],y:[255,206,84],r:[255,59,92]};
+var TRM=[[["root@unholy","g"],[":","w"],["~","b"],["# ","w"],["./identidad ","w"],["--decrypt","y"]],
+ [["[*] ","b"],["RECONSTRUYENDO PERFIL ","d"],["........ ","d"],["OK","g"]],
+ [["[+] ","g"],["USUARIO: ","d"],["UNHOLY","w"],[".","r"],["    ","w"],["[ VERIFICADO ]","g"]]],TRT=[.3,1.2,DOT_T-.2];
+function trmLen(L){var n=0;for(var i=0;i<L.length;i++)n+=L[i][0].length;return n}
+function trmText(L){var s="";for(var i=0;i<L.length;i++)s+=L[i][0];return s}
+function drawHack(dt){
+ NSHK=Math.max(0,NSHK-dt*2.2);NFL=Math.max(0,NFL-dt*2.8);
+ if(introA<.02||boom>=0){NSHK=0;NFL=0;return}
+ var tt=T-liveT,fs=Math.max(9,S*.62),gy=.2;
+ g.save();g.textAlign="center";g.textBaseline="middle";g.font="500 "+fs+"px 'JetBrains Mono',monospace";
+ g.globalCompositeOperation="lighter";
+ // chispa en cada bloque al encenderse
+ for(var k=0;k<blocks.length;k++){var b=blocks[k];if(!b.ltr&&!b.dk)continue;var lt=b.ltr?b.ld:b.dk.on;if(tt<lt||tt>lt+.28)continue;
+  var pp=P(b.x,.2,b.z),u=(tt-lt)/.28,rr=fs*(1+u*2.4),ga=(1-u)*introA*(b.ldot?1:.75);
+  var gr=g.createRadialGradient(pp[0],pp[1],0,pp[0],pp[1],rr);gr.addColorStop(0,rgba(NKC,ga));gr.addColorStop(.4,rgba(acc,ga*.5));gr.addColorStop(1,rgba(acc,0));g.fillStyle=gr;g.fillRect(pp[0]-rr,pp[1]-rr,rr*2,rr*2)}
+ // caracteres que se descifran encima de cada bloque de letra hasta quedar fijo
+ g.globalCompositeOperation="source-over";
+ for(var k=0;k<blocks.length;k++){var b=blocks[k];if(!(b.dkOn||(b.ltr&&b.lf&&tt<=b.lset)))continue;
+  var p=P(b.x,b.h+.02,b.z);g.fillStyle=rgba(Math.random()<.55?acc:NKC,.95*introA);g.fillText(rndG(),p[0],p[1])}
+ // terminal bajo el nombre, con colores de consola
+ var tp=P(0,0,NKB.z-3.4),tf=MOB?8.5:11,lh=tf*1.7,w=0;
+ g.font="500 "+tf+"px 'JetBrains Mono',monospace";g.textAlign="left";
+ for(var i=0;i<TRM.length;i++)w=Math.max(w,g.measureText(trmText(TRM[i])).width);
+ if(tt>TRT[0]){var x0=tp[0]-w/2,y0=tp[1],cx=x0,cy=y0,bx=x0-14,by=y0-lh*1.75,bw=w+28,bh=lh*TRM.length+lh*1.35;
+  // ventana de consola con barra superior
+  g.fillStyle="rgba(2,6,4,"+(.86*introA)+")";g.fillRect(bx,by,bw,bh);
+  g.fillStyle=rgba(TC.g,.08*introA);g.fillRect(bx,by,bw,lh*.8);
+  g.strokeStyle=rgba(TC.g,.32*introA);g.strokeRect(bx-.5,by-.5,bw+1,bh+1);
+  for(var k=0;k<3;k++){g.fillStyle=rgba(k===0?TC.r:k===1?TC.y:TC.g,.75*introA);g.beginPath();g.arc(bx+10+k*10,by+lh*.4,2.4,0,6.2832);g.fill()}
+  g.font="500 "+(tf*.8)+"px 'JetBrains Mono',monospace";g.fillStyle=rgba(TC.d,.9*introA);g.fillText("bash - unholy@perfil_007",bx+44,by+lh*.42);
+  g.font="500 "+tf+"px 'JetBrains Mono',monospace";
+  for(var i=0;i<TRM.length;i++){var n=Math.floor((tt-TRT[i])*72);if(n<=0)continue;var L=TRM[i],x=x0,y=y0+i*lh,done=n>=trmLen(L);
+   for(var s=0;s<L.length&&n>0;s++){var seg=L[s][0].slice(0,n),col=TC[L[s][1]];n-=L[s][0].length;
+    var hot=L[s][1]==="g"&&done&&(i<TRM.length-1||tt>DOT_T);
+    if(hot){g.shadowColor=rgba(TC.g,.85);g.shadowBlur=8}
+    g.fillStyle=rgba(col,(L[s][1]==="d"?.95:1)*introA);g.fillText(seg,x,y);g.shadowBlur=0;
+    x+=g.measureText(seg).width}
+   cx=x;cy=y}
+  if(Math.floor(T*6)%2===0){g.fillStyle=rgba(TC.g,.9*introA);g.fillRect(cx+2,cy-tf*.45,tf*.55,tf*.9)}}
+ // destello del impacto
+ if(NFL>0){g.globalCompositeOperation="lighter";g.fillStyle=rgba(NKC,.45*NFL*NFL);g.fillRect(-20,-20,W+40,H+40)}
+ g.restore()}function nickTargets(m){m=m||MASK;NKR=[];NPULSE=0;NSHK=0;NFL=0;nkDone=0;NKL.forEach(function(L){L.f=0});
+ blocks.forEach(function(b,k){var v=m&&m[k];b.ltr=v?1:0;b.ld=v?v.d:0;b.lset=v&&v.set?v.set:0;b.lf=0;b.dk=DCY[k]||null;b.dkf=0;b.dkOn=false;b.ldot=v?v.dot:0;b.tg=v?(v.dot?1.5:1.5):.04+.04*b.n})}
 
 /* ---------- UI ---------- */
 var tabs=$("tabs");
@@ -498,9 +593,9 @@ $("go").onclick=function(){
  if(CFG.sound)audioInit();
  if(CFG.music&&CFG.music.youtube&&CFG.music.autoplay)playMusic();
  if(CFG.nickIntro&&MASK){
-  intro=1;nickTargets();tYaw=.08;tPitch=.84;tZoom=1.06;idle=-6;
+  intro=1;nickTargets();tYaw=Math.round(yaw/6.2832)*6.2832;tPitch=1.0;tZoom=1.04;idle=-6;
   $("lname").textContent=CFG.nick;$("ldesc").textContent="";
-  setTimeout(function(){intro=0;tPitch=.58;tZoom=1;idle=0;wave=0;setLayer(3)},4800);
+  nkEnd=1;
  }else setLayer(3);
  setTimeout(function(){typeInto($("qt"),CFG.quote,32,function(){document.querySelector(".qtop").classList.add("done")})},1400);
 };
@@ -646,12 +741,12 @@ function drawBlocksWrap(scanR){
   var fog=clamp((b.dz-zmin)/(zmax-zmin+1e-6),0,1)*.55;
   var lit=MONO?LIT:acc,t=clamp(.07+.5*kh,0,1);
   var col=[mix(BASE[0],lit[0],t),mix(BASE[1],lit[1],t),mix(BASE[2],lit[2],t)];
-  var nkA=(b.ltr&&boom<0)?introA:0,swp=0;
-  if(nkA>.01){var sx=(T-liveT-1.6)*16-HALF;swp=Math.max(0,1-Math.abs(b.x-sx)/1.6)}
-  var hi=clamp(b.glow*(b.ltr?1:1-introA*.85)+(isSel?.6+.15*Math.sin(T*3.5):isTw?.12:0)+(hov?.4:0)+ramp*(b.heat||0)*kh*1.5+nkA*(b.ldot?.8+.15*Math.sin(T*6):.62+.33*swp)+(b.bh||0),0,.97);
+  var nkA=((b.ltr&&b.lf)||b.dkOn)&&boom<0?introA:0,swp=0;
+  if(nkA>.01&&(b.dkOn||T-liveT<b.lset))swp=Math.random()*.7-.35;
+  var hi=clamp(b.glow*(b.ltr?1:1-introA*(nkDone?.1:.85))+(isSel?.6+.15*Math.sin(T*3.5):isTw?.12:0)+(hov?.4:0)+ramp*(b.heat||0)*kh*1.5+nkA*(b.ldot?.8+.15*Math.sin(T*6):.62+.33*swp)+(b.bh||0),0,.97);
   var hc=(b.bh>.05)?mixC(acc,HOT,clamp(b.bh*1.2,0,1)):nkA>.01?(b.ldot?acc:NKC):(ramp>.5&&!isSel)?heatC:acc;
   // durante el nick, el resto de la ciudad se apaga para que resalte
-  if(introA>.01&&!b.ltr&&boom<0)fog=Math.min(.92,fog+.5*introA);
+  if(introA>.01&&!(b.ltr&&b.lf)&&!b.dkOn&&boom<0)fog=Math.min(.92,fog+introA*(nkDone?.28:.5));
   for(var q=0;q<3;q++){col[q]=mix(mix(col[q],hc[q],hi),BG[q],fog)}
   for(var s=0;s<4;s++){var F=SIDES[s];if(h>.04&&F[2]*sY+F[3]*cY<0){
     var sh=.28+.34*((F[2]*.6+F[3]*.8+1)/2);
@@ -922,21 +1017,30 @@ function frame(now){
  introA+=((intro?1:0)-introA)*e;
  if(!MONO)document.documentElement.style.setProperty("--acc",rgba(acc,1));
  if(wave>=0){wave+=dt*14;if(wave>N)wave=-1}
- if(boom>=0)boomStep(dt);else if(blocks[0].bh!==undefined)for(var k=0;k<blocks.length;k++)blocks[k].bh*=Math.max(0,1-dt*3);
+ if(boom>=0)boomStep(dt);else for(var k=0;k<blocks.length;k++)if(blocks[k].bh)blocks[k].bh*=Math.max(0,1-dt*3);
+ // entrada del nick: cada letra se forma con un destello y una onda; el punto enciende todo
+ if(nkEnd&&intro&&boom<0&&T-liveT>4.7){nkEnd=0;intro=0;tPitch=.58;tZoom=1;idle=0;wave=0;setLayer(3)}
+ if(intro&&boom<0)for(var k=0;k<NKL.length;k++){var Lk=NKL[k];if(!Lk.f&&T-liveT>=Lk.d){Lk.f=1;
+  if(Lk.dot){NSHK=1;NFL=1;nkDone=1;wave=0;blip(180)}}}
  for(var k=0;k<blocks.length;k++){var bb=blocks[k],tg=bb.tg;
   var nk=intro&&boom<0&&bb.ltr;
+  if(nk&&!bb.lf&&T-liveT>=bb.ld){bb.lf=1;bb.bh=bb.ldot?1:.85}
   if(!live)tg=.03+.06*bb.n;else if(nk?T-liveT<bb.ld:T-liveT<bb.d*.06)tg=.03;
-  bb.h+=(tg-bb.h)*Math.min(1,dt*(boom>=0?10:nk?7:live?3:2))}
+  if(intro&&boom<0&&bb.dk&&live){var tq=T-liveT;bb.dkOn=tq>=bb.dk.on&&tq<bb.dk.off;tg=bb.dkOn?1.5:.03;if(bb.dkOn&&!bb.dkf){bb.dkf=1;bb.bh=.8}}else bb.dkOn=false;
+  bb.h+=(tg-bb.h)*Math.min(1,dt*(boom>=0?10:(nk||bb.dk&&intro)?7:live?3:2))}
  if(live&&!intro&&!manual&&CFG.autoCycle){cycleT+=dt;if(cycleT>CFG.autoCycle)setLayer(nextLayer())}
  g.clearRect(0,0,W,H);g.fillStyle="#060708";g.fillRect(0,0,W,H);
  setCam();
  // temblor de cámara durante la explosión
- var shk=boom<0?0:boom<BOOM_T?boom/BOOM_T*2:9*Math.exp(-(boom-BOOM_T)*2.2);
+ var shk=boom<0?NSHK*NSHK*10:boom<BOOM_T?boom/BOOM_T*2:9*Math.exp(-(boom-BOOM_T)*2.2);
  g.save();if(shk>.1)g.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);
  var scanR=(T*2.6)%(N*.75);
- FP+=((layer===1?.46:.68)-FP)*e;
- drawGround(scanR);drawNickGlow();drawAgents(dt,false);drawBlocksWrap(scanR);drawAgents(0,true);drawArcs();drawDust(dt);drawBoom(dt);
- g.restore();glitch();drawFX(dt);
+ FP+=((intro&&boom<0?.94:layer===1?.46:.68)-FP)*e;
+ drawGround(scanR);drawNickGlow();drawAgents(dt,false);drawBlocksWrap(scanR);drawHack(dt);drawAgents(0,true);drawArcs();drawDust(dt);drawBoom(dt);
+ g.restore();glitch();
+ // tirones de glitch al encender y al impactar
+ if(intro&&boom<0){var ht=T-liveT;if(ht<.4&&Math.random()<.5)slices(g,cv,.6,5);if(NSHK>.08&&Math.random()<.85)slices(g,cv,.4+NSHK,Math.round(3+7*NSHK))}
+ drawFX(dt);
  if(!drag)pick();drawLabels();
  mT+=dt;if(live&&mT>.3){mT=0;metrics()}
  requestAnimationFrame(frame);
