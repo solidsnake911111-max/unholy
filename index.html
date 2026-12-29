@@ -251,7 +251,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29b";
+var BUILD="2026-12-29c";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -710,7 +710,7 @@ function pick(){
 }
 
 /* ---------- explosión al descifrar la clave ---------- */
-var boom=-1,BOOMP=[],RAIN=[],HOT=[226,255,232],GREEN=[61,255,110],BOOM_T=1.9,GLY="01ABCDEF#<>/{}=$アカサタナ7Z";
+var boom=-1,BOOMP=[],RAIN=[],HOT=[226,255,232],GREEN=[61,255,110],BOOM_T=1.9,GLY="0101010110ABCDEF0123456789#$>_{}[]/=;:*&%";
 function rndG(){return GLY.charAt(Math.floor(Math.random()*GLY.length))}
 /* ---- capa de efectos a pantalla completa (por encima de toda la interfaz) ---- */
 var fx=document.getElementById("fx"),fg=fx.getContext("2d"),FXP=[],FXS={};
@@ -743,6 +743,26 @@ function fxRain(t){
   gr.addColorStop(0,rgba(HOT,.9*col));gr.addColorStop(.4,rgba(GREEN,.45*col));gr.addColorStop(1,rgba(GREEN,0));
   fg.globalCompositeOperation="lighter";fg.fillStyle=gr;fg.fillRect(cx-rr,cy-rr,rr*2,rr*2);fg.globalCompositeOperation="source-over"}
 }
+// terminal que se escribe sola mientras dura la brecha
+var TERM=["> root@unholy:~# ./brecha --objetivo PERFIL_007",
+ "> ESCANEANDO PUERTOS ........... 22 80 443",
+ "> SALTANDO CORTAFUEGOS ......... OK",
+ "> INYECTANDO CLAVE ............. ****",
+ "> DESCIFRANDO EXPEDIENTE ....... 100%",
+ "> ACCESO ROOT .................. CONCEDIDO"];
+function fxTerm(t){
+ var t0=.2,cps=200,fs=MOB?9.5:12,lh=fs*1.6,x=MOB?14:28,y=MOB?H*.14:H*.16,n=Math.floor(Math.max(0,t-t0)*cps),w=0;
+ fg.font="500 "+fs+"px 'JetBrains Mono',monospace";fg.textAlign="left";fg.textBaseline="middle";
+ for(var i=0;i<TERM.length;i++)w=Math.max(w,fg.measureText(TERM[i]).width);
+ if(n<=0)return;
+ fg.fillStyle="rgba(0,6,2,.78)";fg.fillRect(x-10,y-lh,w+20,lh*(TERM.length+1));
+ fg.strokeStyle=rgba(GREEN,.35);fg.strokeRect(x-10.5,y-lh-.5,w+21,lh*(TERM.length+1)+1);
+ var left=n,cx=x,cy=y;
+ for(var i=0;i<TERM.length&&left>0;i++){var s=TERM[i].slice(0,left);left-=TERM[i].length;
+  var last=i===TERM.length-1&&left>=0;fg.fillStyle=rgba(last?HOT:GREEN,.95);fg.fillText(s,x,y+i*lh);
+  cx=x+fg.measureText(s).width;cy=y+i*lh}
+ if(Math.floor(t*6)%2===0){fg.fillStyle=rgba(GREEN,.9);fg.fillRect(cx+2,cy-fs*.45,fs*.55,fs*.9)}
+ fg.textBaseline="alphabetic"}
 // texto que se descifra letra a letra
 function fxDecode(msg,tt,t0,step,y,fs,sp,col){
  var x0=W/2-(msg.length-1)*sp/2,n=0;
@@ -762,7 +782,7 @@ function drawFX(dt){
   // la pantalla se oscurece y empieza a fallar
   fg.fillStyle="rgba(1,4,2,"+(.82*smooth((t-.25)/.7))+")";fg.fillRect(0,0,W,H);
   if(t<.5&&Math.random()<.5){fg.fillStyle=rgba(GREEN,.25);fg.fillRect(0,Math.random()*H,W,1+Math.random()*3)}
-  fxRain(t);
+  fxRain(t);fxTerm(t);
   var amt=t<.6?(Math.random()<.35?.6:0):(Math.random()<.15?.35:0);if(amt)slices(fg,fx,amt,3+Math.round(Math.random()*4));
   return}
  var tt=t-BOOM_T;
