@@ -53,21 +53,35 @@ body.live .card,body.live .side{transform:translate(0,-50%)}
 .vault{display:none}
 body.vault-on .vault{display:block}
 body.vault-on .isec,body.vault-on .nodes{display:none}
+/* cabecera: misma cinta de precaución que la pestaña */
+.vtape{height:6px;margin:16px 0 10px;background:repeating-linear-gradient(-45deg,var(--acc-tape) 0 6px,transparent 6px 12px);background-size:16.97px 16.97px;animation:tape 1.2s linear infinite}
+.vhd{text-align:center;font-size:9.5px;letter-spacing:.3em;color:var(--acc);margin-bottom:12px}
+.vstep{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:.16em;color:#dfe5ea;margin-bottom:7px}
+.vstep b{font-weight:400;display:inline-flex;width:15px;height:15px;align-items:center;justify-content:center;border:1px solid var(--acc);color:var(--acc);margin-right:8px;font-size:9px;letter-spacing:0}
+.vstep span:last-child{color:var(--dim);letter-spacing:.1em}
 .pistas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.pistas button{all:unset;cursor:pointer;text-align:center;font-size:10px;letter-spacing:.12em;padding:7px 0;border:1px solid rgba(170,195,210,.09);color:#b9c2c8;transition:.25s}
+.pistas button{all:unset;cursor:pointer;text-align:center;font-size:10px;letter-spacing:.12em;padding:6px 0 5px;border:1px solid rgba(170,195,210,.09);color:#b9c2c8;transition:.25s}
+.pistas button .lk{display:block;width:9px;height:11px;margin:0 auto 3px;color:var(--acc)}
 .pistas button:hover{color:#fff;border-color:rgba(170,195,210,.3)}
 .pistas button.on{border-color:var(--acc);color:#fff;background:var(--acc-soft)}
-.pistas button.seen:not(.on){color:var(--dim)}
-.clue{margin-top:9px;min-height:34px;font-size:10.5px;line-height:1.6;color:#dfe5ea;border-left:1px solid var(--acc);padding:1px 0 1px 10px}
-.vform{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;letter-spacing:.14em;color:var(--dim)}
-.vform input{all:unset;flex:1;min-width:0;border-bottom:1px solid var(--line);padding:5px 2px;font:400 12px/1 var(--mono);letter-spacing:.4em;color:#fff;text-transform:uppercase}
-.vform input:focus{border-bottom-color:var(--acc)}
-.vform button{all:unset;cursor:pointer;padding:6px 9px;border:1px solid var(--acc);color:#fff;font-size:9px;letter-spacing:.16em}
-.vform button:hover{background:var(--acc-soft)}
-.vmsg{margin-top:7px;min-height:12px;font-size:9.5px;letter-spacing:.24em;color:var(--dim)}
+.pistas button.seen .lk{color:#3dff6e}
+.pistas button.seen .lk path{transform:translate(2px,-1.4px) rotate(14deg);transform-origin:7px 5px}
+.pistas button.seen:not(.on){color:#7fdc98;border-color:rgba(61,255,110,.22)}
+.clue{margin-top:8px;min-height:34px;font-size:10.5px;line-height:1.6;color:#dfe5ea;border-left:1px solid var(--acc);padding:1px 0 1px 10px}
+.vform{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(170,195,210,.12)}
+.kp{display:flex;gap:8px;justify-content:center;margin:2px 0 0}
+.kp label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:8.5px;letter-spacing:.1em;color:var(--dim)}
+.kp input{all:unset;width:40px;height:44px;text-align:center;font:400 20px/44px var(--mono);color:#fff;border:1px solid rgba(170,195,210,.2);border-bottom:2px solid var(--acc);background:rgba(13,15,17,.8);text-transform:uppercase;caret-color:var(--acc);-webkit-user-select:text;user-select:text}
+.kp input::placeholder{color:var(--dim2)}
+.kp input:focus{border-color:var(--acc);background:var(--acc-soft)}
+.kp input.hit{border-color:#3dff6e;color:#3dff6e}
+#vgo{all:unset;cursor:pointer;display:table;margin:12px auto 0;padding:9px 18px;border:1px solid var(--acc);background:var(--acc-soft);color:#fff;font-size:9.5px;letter-spacing:.24em}
+#vgo:hover{background:var(--acc-tape)}
+.vhint{text-align:center;margin-top:9px;font-size:9px;letter-spacing:.08em;color:var(--dim)}
+.vmsg{margin-top:7px;min-height:12px;font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-align:center}
 .vmsg.no{color:var(--acc)}
 .vmsg.ok{color:#3dff6e;text-shadow:0 0 8px rgba(61,255,110,.55),0 0 18px rgba(61,255,110,.25)}
-.vault.solved .vform{display:none}
+.vault.solved .vform,.vault.solved .vhint{display:none}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .vform.shake{animation:shake .4s}
 .deny{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 40%,var(--acc-soft) 100%);opacity:0;transition:opacity .5s}
@@ -233,7 +247,7 @@ body.live #boot{opacity:0;visibility:hidden}
 .dcode .dbtn{border-color:#3dff6e}
 .vdos{display:none;margin-top:8px}
 .vault.solved .vdos{display:inline-block}
-@media(max-width:720px){.dbox{padding:14px 14px 16px}.dhead .k{font-size:8px;letter-spacing:.12em}.drow span{width:108px;font-size:8.5px;letter-spacing:.1em}.drow{font-size:10px}.chest{width:140px;height:110px;margin-top:8px}.dch button{padding:10px 6px}.dch button b{font-size:11px}}
+@media(max-width:720px){.vtape{margin:10px 0 8px}.vhd{margin-bottom:9px}.kp input{width:34px;height:38px;font-size:17px;line-height:38px}.vform{margin-top:10px;padding-top:9px}#vgo{margin-top:9px;padding:8px 16px}.clue{min-height:30px}.dbox{padding:14px 14px 16px}.dhead .k{font-size:8px;letter-spacing:.12em}.drow span{width:108px;font-size:8.5px;letter-spacing:.1em}.drow{font-size:10px}.chest{width:140px;height:110px;margin-top:8px}.dch button{padding:10px 6px}.dch button b{font-size:11px}}
 @media(max-width:1299px){.side{display:none}}
 @media(max-width:720px){
  .tl{left:16px;top:16px}.tl h1{letter-spacing:.24em;margin:7px 0}.tr{right:16px;top:18px}#clock{font-size:15px}
@@ -288,10 +302,17 @@ body.live #boot{opacity:0;visibility:hidden}
  <div class="k sec isec">[ INTERESES ]</div>
  <div class="nodes" id="nodes"></div>
  <div class="vault" id="vault">
-  <div class="k sec">[ PISTAS - DESCIFRA LA CLAVE ]</div>
+  <div class="vtape"></div>
+  <div class="vhd">[ ARCHIVO RESTRINGIDO ]</div>
+  <div class="vstep"><span><b>1</b>LEE LAS PISTAS</span><span id="vcnt">0/5</span></div>
   <div class="pistas" id="pistas"></div>
-  <div class="clue" id="clue">Toca una pista para leerla.</div>
-  <div class="vform" id="vform"><label for="vin">&gt; CLAVE:</label><input id="vin" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="send" placeholder="_ _ _ _"><button type="button" id="vgo">ENVIAR</button></div>
+  <div class="clue" id="clue">&gt; Toca una pista para leerla.</div>
+  <div class="vform" id="vform">
+   <div class="vstep"><span><b>2</b>ESCRIBE LA CLAVE DE 4 LETRAS</span></div>
+   <div class="kp" id="kp"><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 1">01</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 2">02</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 3">03</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="send" aria-label="Letra 4">04</label></div>
+   <button type="button" id="vgo">FORZAR ACCESO</button>
+  </div>
+  <div class="vhint">Cada pista 01-04 es una letra. La 05 confirma la palabra.</div>
   <div class="vmsg" id="vmsg"></div>
   <button type="button" class="dbtn vdos" id="vdos">[ ABRIR EXPEDIENTE ]</button>
  </div>
@@ -361,7 +382,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29t";
+var BUILD="2026-12-29u";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -391,7 +412,7 @@ var CFG={
  stats:[["SALUD",75],["INTELECTO",100],["MALDAD",6,1.57],["TECNOLOGÍA",99]],
  // Juego de la pestaña CLASIFICADO. La clave no se guarda escrita: solo su huella (hash).
  // Para cambiarla, calcula la huella nueva con la función huella() de abajo.
- secret:{hash:"fee150d3",clues:[
+ secret:{hash:"fee150d3",pos:["ca164e9b","14a67d5a","5d4d9b37","9c506dff"],clues:[
   "Última letra de mi tercer interés.",
   "Inicial de la pestaña donde todo tiene precio.",
   "En el día que me vieron por última vez hay un número que se disfraza de letra.",
@@ -665,24 +686,34 @@ try{solved=localStorage.getItem("unholy_clave")===SEC.hash}catch(e){}
 function huella(s){var h=0x811c9dc5;s=s+"|unholy";for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)}
 function normWord(s){return String(s).toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g,"")}
 var pistas=$("pistas"),vault=$("vault"),vmsg=$("vmsg");
-SEC.clues.forEach(function(c,k){var b=document.createElement("button");b.type="button";b.textContent="0"+(k+1);b.onclick=function(){manualOn();openClue(k)};pistas.appendChild(b)});
-function openClue(k){pk=k;[].forEach.call(pistas.children,function(b,i){b.classList.toggle("on",i===k);if(i===k)b.classList.add("seen")});
- typeInto($("clue"),"PISTA 0"+(k+1)+" — "+SEC.clues[k],14);blip(420+k*60)}
+SEC.clues.forEach(function(c,k){var b=document.createElement("button");b.type="button";b.innerHTML=LOCK+"0"+(k+1);b.onclick=function(){manualOn();openClue(k)};pistas.appendChild(b)});
+function openClue(k){pk=k;[].forEach.call(pistas.children,function(b,i){b.classList.toggle("on",i===k);if(i===k)b.classList.add("seen")});$("vcnt").textContent=pistas.querySelectorAll(".seen").length+"/"+SEC.clues.length;
+ typeInto($("clue"),"> PISTA 0"+(k+1)+": "+SEC.clues[k],14);blip(420+k*60)}
 function vaultState(){vault.classList.toggle("solved",solved);
  if(solved){vmsg.className="vmsg ok";vmsg.textContent="ACCESO CONCEDIDO"}}
 vaultState();
 // sin <form>: xat carga el space en un marco que bloquea el envío de formularios
+// 4 casillas: una letra cada una, salta sola a la siguiente
+var KP=[].slice.call(document.querySelectorAll("#kp input")),tries=0;
+KP.forEach(function(inp,k){
+ inp.addEventListener("input",function(){inp.value=normWord(inp.value).slice(-1);inp.classList.remove("hit");if(inp.value&&k<KP.length-1)KP[k+1].focus()});
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();tryKey()}
+  else if(e.key==="Backspace"&&!inp.value&&k>0){KP[k-1].focus();KP[k-1].value=""}
+  else if(e.key==="ArrowLeft"&&k>0)KP[k-1].focus();else if(e.key==="ArrowRight"&&k<KP.length-1)KP[k+1].focus()});
+ inp.addEventListener("focus",function(){manualOn();inp.select()})});
 function tryKey(){manualOn();
- var w=normWord($("vin").value);if(!w)return;
- if(huella(w)===SEC.hash)unlock(w);else deny()}
+ var w=KP.map(function(i){return normWord(i.value)}).join("");
+ if(w.length<KP.length){vmsg.className="vmsg no";vmsg.textContent="FALTAN LETRAS: SON 4";(KP.filter(function(i){return !i.value})[0]||KP[0]).focus();blip(200);return}
+ if(huella(w)===SEC.hash)unlock(w);else deny(w)}
 $("vgo").onclick=tryKey;
-$("vin").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();tryKey()}});
-function deny(){var f=$("vform");vmsg.className="vmsg no";vmsg.textContent="ACCESO DENEGADO";
+function deny(w){var f=$("vform"),ok=0;tries++;
+ if(SEC.pos)KP.forEach(function(inp,k){if(huella(k+":"+w.charAt(k))===SEC.pos[k])ok++});
+ vmsg.className="vmsg no";vmsg.textContent="DENEGADO · "+ok+"/4 LETRAS BIEN · INTENTO "+tries;
  f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
  document.body.classList.add("denied");setTimeout(function(){document.body.classList.remove("denied")},120);
- wave=0;blip(140);$("vin").select()}
+ wave=0;blip(140)}
 function unlock(w){solved=true;try{localStorage.setItem("unholy_clave",SEC.hash)}catch(e){}
- $("vin").blur();vaultState();expediente();blip(660);
+ KP.forEach(function(i){i.blur()});vaultState();expediente();blip(660);
  // explosión: la ciudad se hunde, carga el núcleo, detona y una onda expansiva recorre la cuadrícula
  // brecha: toda la interfaz falla y se apaga; la secuencia completa la lleva drawFX() y termina sola
  intro=1;boom=0;BOOMP=[];fxReset();blocks.forEach(function(b){b.ltr=0;b.bh=0});
