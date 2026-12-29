@@ -251,7 +251,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29l";
+var BUILD="2026-12-29m";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -278,7 +278,7 @@ var CFG={
  music:{youtube:"dxytyRy-O1k",title:"BURN IT DOWN",artist:"LINKIN PARK",autoplay:true},
  // Niveles del panel derecho (0-100), oscilan un poco para que se vean vivos
  // Otras ideas: SARCASMO 92 · CAFEÍNA 100 · PLANES SECRETOS 87 · HUMANIDAD 40 · PACIENCIA 3
- stats:[["SALUD",75],["INTELECTO",100],["MALDAD",50],["TECNOLOGÍA",99]],
+ stats:[["SALUD",75],["INTELECTO",100],["MALDAD",6,.35],["TECNOLOGÍA",99]],
  // Juego de la pestaña CLASIFICADO. La clave no se guarda escrita: solo su huella (hash).
  // Para cambiarla, calcula la huella nueva con la función huella() de abajo.
  secret:{hash:"fee150d3",clues:[
@@ -661,7 +661,14 @@ var met=$("met"),SV=CFG.stats.map(function(s){return s[1]});
 CFG.stats.forEach(function(s,k){met.insertAdjacentHTML("beforeend",'<div><span>'+esc(s[0])+'</span><b id="m'+k+'">'+s[1]+'%</b></div><div class="bar"><i id="b'+k+'"></i></div>')});
 var spark=$("spark"),sg=spark.getContext("2d"),hist=[],mT=0;
 function metrics(){
- for(var k=0;k<SV.length;k++){SV[k]=clamp(SV[k]+(Math.random()-.5)*3+(CFG.stats[k][1]-SV[k])*.15,0,100);$("m"+k).textContent=Math.round(SV[k])+"%";$("b"+k).style.width=SV[k]+"%"}
+ for(var k=0;k<SV.length;k++){var st=CFG.stats[k],tg=st[1];
+  // una estadística con ritmo (3er valor) sube sola mientras el visitante sigue aquí
+  if(st[2])tg=Math.min(100,st[1]+(live?Math.max(0,T-liveT):0)*st[2]);
+  SV[k]=clamp(SV[k]+(Math.random()-.5)*(st[2]?1.2:3)+(tg-SV[k])*.15,0,100);
+  var hot=st[2]&&SV[k]>=85,mb=$("m"+k),bb=$("b"+k);
+  mb.textContent=Math.round(SV[k])+"%";bb.style.width=SV[k]+"%";
+  mb.style.color=hot?"#ff3b5c":"";mb.style.textShadow=hot?"0 0 8px rgba(255,59,92,.7)":"";
+  bb.style.background=hot?(Math.random()<.5?"#ff3b5c":"#ff7a90"):"";bb.style.boxShadow=hot?"0 0 8px rgba(255,59,92,.6)":""}
  hist.push(clamp(.5+.25*Math.sin(T*2.1)+.15*Math.sin(T*5.3)+(Math.random()-.5)*.12+.15*mobA,0,1));if(hist.length>60)hist.shift();
  var w=spark.clientWidth,h=spark.clientHeight;if(!w)return;spark.width=w*DPR;spark.height=h*DPR;sg.setTransform(DPR,0,0,DPR,0,0);
  sg.strokeStyle="rgba(170,195,210,.08)";sg.beginPath();for(var y=0;y<=h;y+=h/3){sg.moveTo(0,y+.5);sg.lineTo(w,y+.5)}sg.stroke();
