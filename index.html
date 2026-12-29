@@ -167,6 +167,67 @@ body.live #boot{opacity:0;visibility:hidden}
 #go.on{opacity:1;transform:none}
 #go:hover{background:var(--acc-soft)}
 .cur{display:inline-block;width:7px;height:12px;background:var(--acc);vertical-align:-1px;animation:bl 1s steps(1) infinite}
+/* expediente desclasificado: premio al descifrar la clave */
+#dos{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(3,4,5,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#dos.on{opacity:1;visibility:visible}
+.dbox{position:relative;width:min(440px,92vw);max-height:92vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(170,195,210,.25) transparent;padding:16px 20px 18px;transform:translateY(10px) scale(.98);transition:transform .5s}
+#dos.on .dbox{transform:none}
+.dbox:before{left:0;top:0}.dbox:after{right:0;bottom:0}
+.dbox::-webkit-scrollbar{width:4px;height:0}.dbox::-webkit-scrollbar-thumb{background:rgba(170,195,210,.25)}.dbox::-webkit-scrollbar-track{background:transparent}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dhead .dok{color:#3dff6e;font-size:9px;letter-spacing:.24em;text-shadow:0 0 8px rgba(61,255,110,.55)}
+.dhead>div:last-child{display:flex;align-items:center;white-space:nowrap}.dhead .k{white-space:nowrap}
+#dclose{all:unset;cursor:pointer;color:var(--dim);font-size:16px;line-height:1;padding:2px 4px 2px 10px}
+#dclose:hover{color:#fff}
+.drow{display:flex;gap:10px;align-items:baseline;font-size:10.5px;line-height:1.5;padding:6px 0;border-bottom:1px dashed rgba(170,195,210,.09)}
+.drow span{flex:none;width:132px;color:var(--dim);letter-spacing:.14em;font-size:9px}
+.drow b{font-weight:400;color:#eef3f6;letter-spacing:.08em;min-height:15px}
+.drow b.hi{color:var(--acc);text-shadow:0 0 8px var(--acc)}
+.drow b.red{color:#8d979e}
+.drow b.ok{color:#3dff6e;text-shadow:0 0 8px rgba(61,255,110,.5)}
+.chest{display:block;width:170px;height:132px;margin:14px auto 4px;color:var(--acc);opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s,color .4s;overflow:visible}
+.chest.on{opacity:1;transform:none}
+.chest.unl{color:#3dff6e}
+.chest .lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .9s cubic-bezier(.2,1.5,.4,1)}
+.chest.open .lid{transform:rotate(-26deg)}
+.chest .beam{opacity:0;transition:opacity .8s .25s}
+.chest.open .beam{opacity:1;animation:beam 2.2s ease-in-out infinite}
+@keyframes beam{50%{opacity:.55}}
+.chest .lock{transform-box:fill-box;transform-origin:50% 0%;transition:transform .6s ease-in,opacity .6s}
+.chest.shake .lock{animation:lockShake .5s}
+.chest.open .lock{transform:translateY(34px) rotate(24deg);opacity:0}
+@keyframes lockShake{20%,60%{transform:translateX(-4px) rotate(-6deg)}40%,80%{transform:translateX(4px) rotate(6deg)}}
+.chest .gl{opacity:0;font:600 10px var(--mono);fill:#3dff6e}
+.chest.open .gl{animation:rise 2.4s linear infinite}
+.chest.open .gl:nth-of-type(2){animation-delay:.5s}.chest.open .gl:nth-of-type(3){animation-delay:1s}.chest.open .gl:nth-of-type(4){animation-delay:1.5s}.chest.open .gl:nth-of-type(5){animation-delay:1.9s}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-58px)}}
+.dq{text-align:center;font-size:9px;letter-spacing:.26em;color:var(--dim);margin:4px 0 10px;opacity:0;transition:opacity .5s}
+.dch{display:grid;grid-template-columns:1fr 1fr;gap:8px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;pointer-events:none}
+.dch.on{opacity:1;transform:none;pointer-events:auto}
+.dch.on~.dq,.dq.on{opacity:1}
+.dch button{all:unset;cursor:pointer;border:1px solid var(--line);padding:12px 10px 11px;text-align:center;transition:border-color .25s,background .25s,opacity .3s}
+.dch button i{display:block;font-style:normal;font-size:20px;line-height:1;color:var(--acc)}
+.dch button b{display:block;font:500 12.5px/1.25 var(--sans);letter-spacing:.12em;color:#eef3f6;margin:8px 0 5px}
+.dch button small{display:block;font-size:9px;line-height:1.5;color:#9aa5ad}
+.dch button:hover{border-color:var(--acc);background:var(--acc-soft)}
+.dch button.sel{border-color:#3dff6e;background:rgba(61,255,110,.08)}
+.dch button.sel i{color:#3dff6e}
+.dch.locked button{cursor:default}
+.dch.locked button:not(.sel){opacity:.22}
+.dbtn{all:unset;cursor:pointer;display:inline-block;padding:8px 14px;border:1px solid var(--acc);color:#fff;font-size:9px;letter-spacing:.2em}
+.dbtn:hover{background:var(--acc-soft)}
+.dconf{display:none;margin:12px auto 0}
+.dconf.on{display:table}
+.dcode{display:none;margin-top:12px;border:1px solid rgba(61,255,110,.4);background:rgba(61,255,110,.04);padding:12px 12px 13px;text-align:center}
+.dcode.on{display:block;animation:hudBack .6s linear both}
+.dcode .k{color:#3dff6e}
+.dcode .dc{font:600 20px/1 var(--mono);letter-spacing:.22em;color:#3dff6e;text-shadow:0 0 10px rgba(61,255,110,.6);margin:10px 0 9px;-webkit-user-select:text;user-select:text}
+.dcode p{font-size:9.5px;line-height:1.65;color:#c3ccd2;margin:0 0 10px}
+.dcode p b{font-weight:400;color:#fff}
+.dcode .dbtn{border-color:#3dff6e}
+.vdos{display:none;margin-top:8px}
+.vault.solved .vdos{display:inline-block}
+@media(max-width:720px){.dbox{padding:14px 14px 16px}.dhead .k{font-size:8px;letter-spacing:.12em}.drow span{width:108px;font-size:8.5px;letter-spacing:.1em}.drow{font-size:10px}.chest{width:140px;height:110px;margin-top:8px}.dch button{padding:10px 6px}.dch button b{font-size:11px}}
 @media(max-width:1299px){.side{display:none}}
 @media(max-width:720px){
  .tl{left:16px;top:16px}.tl h1{letter-spacing:.24em;margin:7px 0}.tr{right:16px;top:18px}#clock{font-size:15px}
@@ -226,6 +287,7 @@ body.live #boot{opacity:0;visibility:hidden}
   <div class="clue" id="clue">Toca una pista para leerla.</div>
   <div class="vform" id="vform"><label for="vin">&gt; CLAVE:</label><input id="vin" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="send" placeholder="_ _ _ _"><button type="button" id="vgo">ENVIAR</button></div>
   <div class="vmsg" id="vmsg"></div>
+  <button type="button" class="dbtn vdos" id="vdos">[ ABRIR EXPEDIENTE ]</button>
  </div>
  <div class="foot" id="foot"><span>EXPEDIENTE <b id="expt">CLASIFICADO</b></span><span id="expb">▯▯▯▯▯▯▯▯ 0%</span></div>
 </div>
@@ -246,6 +308,41 @@ body.live #boot{opacity:0;visibility:hidden}
  <div id="mbox"><button id="mclose" aria-label="Cerrar">×</button><div id="mframe"></div></div>
 </div>
 
+<div id="dos" aria-hidden="true">
+ <div class="panel dbox" role="dialog" aria-label="Expediente desclasificado">
+  <div class="dhead"><div class="k">[ EXPEDIENTE // PERFIL_007 ]</div><div><span class="dok">DESCLASIFICADO</span><button id="dclose" aria-label="Cerrar">×</button></div></div>
+  <div id="drows"></div>
+  <svg class="chest" id="chest" viewBox="0 0 170 132" aria-hidden="true">
+   <defs><linearGradient id="bmg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3dff6e" stop-opacity=".5"/><stop offset="1" stop-color="#3dff6e" stop-opacity="0"/></linearGradient></defs>
+   <polygon class="beam" points="52,70 118,70 160,2 10,2" fill="url(#bmg)"/>
+   <text class="gl" x="62" y="66">1</text><text class="gl" x="80" y="66">0</text><text class="gl" x="98" y="66">1</text><text class="gl" x="71" y="66">#</text><text class="gl" x="90" y="66">1</text>
+   <g fill="rgba(8,10,12,.92)" stroke="currentColor" stroke-width="1.4">
+    <rect x="30" y="70" width="110" height="52"/>
+    <path d="M30 88 H140 M52 70 V122 M118 70 V122" fill="none" opacity=".55"/>
+    <path d="M36 116 h8 M126 116 h8 M36 76 h8 M126 76 h8" fill="none" opacity=".8"/>
+   </g>
+   <g class="lid" fill="rgba(8,10,12,.95)" stroke="currentColor" stroke-width="1.4">
+    <path d="M30 70 V55 Q30 40 46 40 H124 Q140 40 140 55 V70 Z"/>
+    <path d="M52 41 V70 M118 41 V70 M30 62 H140" fill="none" opacity=".55"/>
+   </g>
+   <g class="lock" stroke="currentColor" stroke-width="1.6">
+    <path d="M77 82 V76 A8 8 0 0 1 93 76 V82" fill="none"/>
+    <rect x="73" y="82" width="24" height="19" fill="rgba(8,10,12,1)"/>
+    <circle cx="85" cy="90" r="2.4" fill="currentColor" stroke="none"/><path d="M85 92 V97" fill="none"/>
+   </g>
+  </svg>
+  <div class="dch" id="dch"></div>
+  <div class="dq" id="dq">[ ELIGE TU RECOMPENSA - SOLO UNA ]</div>
+  <button type="button" class="dbtn dconf" id="dconf">CONFIRMAR ELECCIÓN</button>
+  <div class="dcode" id="dcode">
+   <div class="k">[ RECOMPENSA ASEGURADA ]</div>
+   <div class="dc" id="dcc">UH-P0000</div>
+   <p>Envía este código a <b>UNHOLY</b> para reclamarla.</p>
+   <button type="button" class="dbtn" id="dcopy">COPIAR MENSAJE</button>
+  </div>
+ </div>
+</div>
+
 <div id="boot">
  <div class="bootbox">
   <div class="k" id="bootk">ACCESO // PERFIL_007</div>
@@ -258,7 +355,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29r";
+var BUILD="2026-12-29s";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -583,7 +680,59 @@ function unlock(w){solved=true;try{localStorage.setItem("unholy_clave",SEC.hash)
  intro=1;boom=0;BOOMP=[];fxReset();blocks.forEach(function(b){b.ltr=0;b.bh=0});
  tPitch=.8;tZoom=1;idle=-5;
  $("lname").textContent="DESCLASIFICADO";$("ldesc").textContent="";
- document.body.classList.remove("reboot");document.body.classList.add("breach")}
+ document.body.classList.remove("reboot");document.body.classList.add("breach");dosPend=true}
+/* ---------- expediente desclasificado: el premio ---------- */
+// EDITA AQUÍ: filas del expediente [etiqueta, texto, estilo] y las dos recompensas
+var DOS={
+ rows:[["SUJETO","UNHOLY",""],["NIVEL DE AMENAZA","\u2588\u2588\u2588\u2588 ALTO","hi"],["SECRETO","\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588","red"],["RECOMPENSA","DESBLOQUEADA","ok"]],
+ opts:[{k:"P",i:"\u26e8",t:"1 DÍA DE PROTECCIÓN",d:"Durante un día, UNHOLY te cubre las espaldas."},
+       {k:"Q",i:"?",t:"1 PREGUNTA",d:"Te responde a una pregunta."}]};
+// Código: UH + letra (P = protección, Q = pregunta) + 4 cifras.
+// Comprobación: (1ª + 2ª + 3ª cifra + 7) termina en la 4ª cifra. Ej.: UH-P4821 -> 4+8+2+7=21 -> 1 ✓
+function premioCode(k){var a=Math.random()*10|0,b=Math.random()*10|0,c=Math.random()*10|0;return "UH-"+k+a+b+c+((a+b+c+7)%10)}
+var dosPend=false,dosT=[],dpick=-1;
+function dosLater(f,ms){dosT.push(setTimeout(f,ms))}
+function dosClear(){dosT.forEach(clearTimeout);dosT=[]}
+function dosGot(){try{return JSON.parse(localStorage.getItem("unholy_premio")||"null")}catch(e){return null}}
+function scram(el,txt,ms){var t0=Date.now();
+ (function s(){var p=Math.min(1,(Date.now()-t0)/ms),n=Math.floor(p*txt.length),o=txt.slice(0,n);
+  for(var i=n;i<txt.length;i++)o+=(txt[i]===" "?" ":GLY[Math.random()*GLY.length|0]);
+  el.textContent=o;if(p<1)dosT.push(setTimeout(s,40));else blip(520)})()}
+DOS.opts.forEach(function(o,k){var b=document.createElement("button");b.type="button";
+ b.innerHTML="<i>"+o.i+"</i><b>"+o.t+"</b><small>"+o.d+"</small>";
+ b.onclick=function(){if($("dch").classList.contains("locked"))return;dpick=k;
+  [].forEach.call($("dch").children,function(x,i){x.classList.toggle("sel",i===k)});$("dconf").classList.add("on");blip(520)};
+ $("dch").appendChild(b)});
+function dosLock(g){var k=-1;DOS.opts.forEach(function(o,i){if(o.k===g.k)k=i});
+ [].forEach.call($("dch").children,function(x,i){x.classList.toggle("sel",i===k)});
+ $("dch").className="dch on locked";$("dq").textContent="[ RECOMPENSA ELEGIDA ]";$("dconf").className="dbtn dconf";
+ $("dcc").textContent=g.c;$("dcode").className="dcode on"}
+$("dconf").onclick=function(){if(dpick<0)return;var o=DOS.opts[dpick],g={k:o.k,t:o.t,c:premioCode(o.k)};
+ try{localStorage.setItem("unholy_premio",JSON.stringify(g))}catch(e){}
+ dosLock(g);blip(990)};
+function copyTxt(s,done){function fb(){var ta=document.createElement("textarea");ta.value=s;ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done(ok)}
+ try{navigator.clipboard.writeText(s).then(function(){done(true)},fb)}catch(e){fb()}}
+$("dcopy").onclick=function(){var g=dosGot();if(!g)return;var bt=this;
+ copyTxt("UNHOLY: descifré tu clave. Elegí "+g.t+". Código: "+g.c,function(ok){bt.textContent=ok?"COPIADO \u2713":"SELECCIONA EL CÓDIGO Y CÓPIALO";blip(880);setTimeout(function(){bt.textContent="COPIAR MENSAJE"},2600)})};
+function showDossier(){dosClear();var g=dosGot(),ch=$("chest"),rows=$("drows");
+ dpick=-1;$("dos").classList.add("on");$("dos").setAttribute("aria-hidden","false");rows.innerHTML="";
+ $("dch").className="dch";$("dq").textContent="[ ELIGE TU RECOMPENSA - SOLO UNA ]";$("dconf").className="dbtn dconf";$("dcode").className="dcode";
+ [].forEach.call($("dch").children,function(x){x.classList.remove("sel")});
+ DOS.rows.forEach(function(r,i){var d=document.createElement("div");d.className="drow";d.innerHTML="<span>"+r[0]+"</span><b></b>";rows.appendChild(d);
+  var b=d.querySelector("b");b.className=r[2];if(g)b.textContent=r[1];else dosLater(function(){scram(b,r[1],650)},350+i*560)});
+ if(g){ch.setAttribute("class","chest on unl open");dosLock(g);return}
+ ch.setAttribute("class","chest");
+ var t=350+DOS.rows.length*560+400;
+ dosLater(function(){ch.setAttribute("class","chest on")},t);
+ dosLater(function(){ch.setAttribute("class","chest on shake");blip(300)},t+700);
+ dosLater(function(){ch.setAttribute("class","chest on unl");blip(880)},t+1250);
+ dosLater(function(){ch.setAttribute("class","chest on unl open");blip(660)},t+1550);
+ dosLater(function(){$("dch").className="dch on"},t+2300)}
+function hideDossier(){dosClear();$("dos").classList.remove("on");$("dos").setAttribute("aria-hidden","true")}
+$("dclose").onclick=hideDossier;
+$("dos").addEventListener("click",function(e){if(e.target===this)hideDossier()});
+$("vdos").onclick=function(){manualOn();showDossier()};
 function setLayer(k){
  layer=k;cycleT=0;targets(k);wave=0;seen[k]=1;expediente();
  document.body.classList.toggle("vault-on",k===2);
@@ -971,7 +1120,7 @@ function drawFX(dt){
  if(g2>0)slices(fg,fx,g2,4+Math.round(6*g2));
  // la interfaz vuelve con un parpadeo de reinicio
  if(tt>2.6&&!FXS.reb){FXS.reb=1;document.body.classList.remove("breach");document.body.classList.add("reboot")}
- if(tt>3.45){var b=document.body;b.classList.remove("reboot");boom=-1;intro=0;tPitch=.58;idle=0;fxReset();setLayer(2)}
+ if(tt>3.45){var b=document.body;b.classList.remove("reboot");boom=-1;intro=0;tPitch=.58;idle=0;fxReset();setLayer(2);if(dosPend){dosPend=false;setTimeout(showDossier,700)}}
 }function mixC(a,c,t){return[mix(a[0],c[0],t),mix(a[1],c[1],t),mix(a[2],c[2],t)]}
 function boomStep(dt){
  boom+=dt;var t=boom;
