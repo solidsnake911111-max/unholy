@@ -258,7 +258,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29p";
+var BUILD="2026-12-29q";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
@@ -481,7 +481,7 @@ function drawNickGlow(){
 // terminal con colores de consola: cada línea va en trozos [texto, color]
 var TC={g:[61,255,110],w:[222,230,234],d:[105,116,122],b:[96,176,255],y:[255,206,84],r:[255,59,92]};
 var TRM=[[["root@unholy","g"],[":","w"],["~","b"],["# ","w"],["./identidad ","w"],["--decrypt","y"]],
- [["[*] ","b"],["RECONSTRUYENDO PERFIL ","d"],["........ ","d"],["OK","g"]],
+ [["[*] ","b"],["RECONSTRUYENDO PERFIL ","d"]],
  [["[+] ","g"],["USUARIO: ","d"],["UNHOLY","w"],[".","r"],["    ","w"],["[ VERIFICADO ]","g"]]],TRT=[.3,1.2,DOT_T-.2];
 function trmLen(L){var n=0;for(var i=0;i<L.length;i++)n+=L[i][0].length;return n}
 function trmText(L){var s="";for(var i=0;i<L.length;i++)s+=L[i][0];return s}
@@ -499,26 +499,41 @@ function drawHack(dt){
  g.globalCompositeOperation="source-over";
  for(var k=0;k<blocks.length;k++){var b=blocks[k];if(!(b.dkOn||(b.ltr&&b.lf&&tt<=b.lset)))continue;
   var p=P(b.x,b.h+.02,b.z);g.fillStyle=rgba(Math.random()<.55?acc:NKC,.95*introA);g.fillText(rndG(),p[0],p[1])}
- // terminal bajo el nombre, con colores de consola
- var tp=P(0,0,NKB.z-3.4),tf=MOB?8.5:11,lh=tf*1.7,w=0;
+ // terminal bajo el nombre: muestra en vivo lo que pasa en la ciudad
+ var nTot=0,nOn=0;for(var k=0;k<blocks.length;k++){var b=blocks[k];if(b.ltr&&!b.ldot){nTot++;if(b.lf)nOn++}}
+ var pct=nTot?Math.round(nOn/nTot*100):0,nb=10,fb=Math.round(pct/100*nb);
+ var prog=[["[","d"],["\u2588".repeat(fb),pct>=100?"g":"r"],["\u2591".repeat(nb-fb),"d"],["] ","d"],[(pct<10?"  ":pct<100?" ":"")+pct+"%","w"]];
+ if(pct>=100)prog.push([" OK","g"]);
+ var tp=P(0,0,NKB.z-3.6),tf=MOB?8.5:11,lh=tf*1.7,w=0;
  g.font="500 "+tf+"px 'JetBrains Mono',monospace";g.textAlign="left";
- for(var i=0;i<TRM.length;i++)w=Math.max(w,g.measureText(trmText(TRM[i])).width);
- if(tt>TRT[0]){var x0=tp[0]-w/2,y0=tp[1],cx=x0,cy=y0,bx=x0-14,by=y0-lh*1.75,bw=w+28,bh=lh*TRM.length+lh*1.35;
-  // ventana de consola con barra superior
-  g.fillStyle="rgba(2,6,4,"+(.86*introA)+")";g.fillRect(bx,by,bw,bh);
-  g.fillStyle=rgba(TC.g,.08*introA);g.fillRect(bx,by,bw,lh*.8);
-  g.strokeStyle=rgba(TC.g,.32*introA);g.strokeRect(bx-.5,by-.5,bw+1,bh+1);
-  for(var k=0;k<3;k++){g.fillStyle=rgba(k===0?TC.r:k===1?TC.y:TC.g,.75*introA);g.beginPath();g.arc(bx+10+k*10,by+lh*.4,2.4,0,6.2832);g.fill()}
-  g.font="500 "+(tf*.8)+"px 'JetBrains Mono',monospace";g.fillStyle=rgba(TC.d,.9*introA);g.fillText("bash - unholy@perfil_007",bx+44,by+lh*.42);
+ var wl=[trmText(TRM[0]),trmText(TRM[1])+"[\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588] 100% OK",trmText(TRM[2])];
+ for(var i=0;i<wl.length;i++)w=Math.max(w,g.measureText(wl[i]).width);
+ if(tt>TRT[0]){var hitA=NSHK,jx=hitA>.05?(Math.random()-.5)*10*hitA:0,x0=tp[0]-w/2+jx,y0=tp[1],cx=x0,cy=y0;
+  var bx=x0-14,by=y0-lh*1.55,bw=w+28,bh=lh*TRM.length+lh*1.15,ba=introA;
+  // línea de datos que une la terminal con el nombre, con un pulso que sube
+  var wp=P(0,0,NKB.z-.7),tx=tp[0]+jx,ty=by;
+  g.strokeStyle=rgba(acc,.35*ba);g.setLineDash([3,4]);g.beginPath();g.moveTo(tx,ty);g.lineTo(wp[0],wp[1]);g.stroke();g.setLineDash([]);
+  var u=(T*1.6)%1,px=tx+(wp[0]-tx)*u,py=ty+(wp[1]-ty)*u;
+  g.fillStyle=rgba(NKC,.9*ba);g.fillRect(px-1.5,py-1.5,3,3);
+  g.fillStyle=rgba(acc,.9*ba);g.fillRect(tx-2,ty-2,4,4);g.fillRect(wp[0]-2,wp[1]-2,4,4);
+  // caja con esquinas de HUD, como el resto del space
+  g.fillStyle="rgba(4,5,6,"+(.82*ba)+")";g.fillRect(bx,by,bw,bh);
+  var bc=hitA>.05?NKC:acc,cl=10;g.strokeStyle=rgba(bc,(.7+.3*hitA)*ba);g.lineWidth=1.2;g.beginPath();
+  g.moveTo(bx,by+cl);g.lineTo(bx,by);g.lineTo(bx+cl,by);g.moveTo(bx+bw-cl,by);g.lineTo(bx+bw,by);g.lineTo(bx+bw,by+cl);
+  g.moveTo(bx+bw,by+bh-cl);g.lineTo(bx+bw,by+bh);g.lineTo(bx+bw-cl,by+bh);g.moveTo(bx+cl,by+bh);g.lineTo(bx,by+bh);g.lineTo(bx,by+bh-cl);g.stroke();
+  g.strokeStyle=rgba(acc,.14*ba);g.lineWidth=1;g.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+  g.font="500 "+(tf*.78)+"px 'JetBrains Mono',monospace";g.fillStyle=rgba(TC.d,.95*ba);g.fillText("// UNHOLY@PERFIL_007",bx+10,by+lh*.5);
+  g.fillStyle=rgba(pct>=100?TC.g:acc,ba);g.fillText(pct>=100?"\u25cf ONLINE":"\u25cf "+(Math.floor(T*4)%2?"SYNC":"    "),bx+bw-(MOB?52:64),by+lh*.5);
   g.font="500 "+tf+"px 'JetBrains Mono',monospace";
-  for(var i=0;i<TRM.length;i++){var n=Math.floor((tt-TRT[i])*72);if(n<=0)continue;var L=TRM[i],x=x0,y=y0+i*lh,done=n>=trmLen(L);
-   for(var s=0;s<L.length&&n>0;s++){var seg=L[s][0].slice(0,n),col=TC[L[s][1]];n-=L[s][0].length;
+  for(var i=0;i<TRM.length;i++){var n=Math.floor((tt-TRT[i])*72);if(n<=0)continue;var L=TRM[i];
+   var full=n>=trmLen(L);if(i===1&&full)L=L.concat(prog);
+   var x=x0,y=y0+i*lh,done=n>=trmLen(L)||(i===1&&full);
+   for(var s=0;s<L.length&&(n>0||(i===1&&full));s++){var seg=(i===1&&full&&s>=TRM[1].length)?L[s][0]:L[s][0].slice(0,n),col=TC[L[s][1]];if(!(i===1&&full&&s>=TRM[1].length))n-=L[s][0].length;
     var hot=L[s][1]==="g"&&done&&(i<TRM.length-1||tt>DOT_T);
     if(hot){g.shadowColor=rgba(TC.g,.85);g.shadowBlur=8}
-    g.fillStyle=rgba(col,(L[s][1]==="d"?.95:1)*introA);g.fillText(seg,x,y);g.shadowBlur=0;
-    x+=g.measureText(seg).width}
+    g.fillStyle=rgba(col,ba);g.fillText(seg,x,y);g.shadowBlur=0;x+=g.measureText(seg).width}
    cx=x;cy=y}
-  if(Math.floor(T*6)%2===0){g.fillStyle=rgba(TC.g,.9*introA);g.fillRect(cx+2,cy-tf*.45,tf*.55,tf*.9)}}
+  if(Math.floor(T*6)%2===0){g.fillStyle=rgba(TC.g,.9*ba);g.fillRect(cx+2,cy-tf*.45,tf*.55,tf*.9)}}
  // destello del impacto
  if(NFL>0){g.globalCompositeOperation="lighter";g.fillStyle=rgba(NKC,.45*NFL*NFL);g.fillRect(-20,-20,W+40,H+40)}
  g.restore()}function nickTargets(m){m=m||MASK;NKR=[];NPULSE=0;NSHK=0;NFL=0;nkDone=0;NKL.forEach(function(L){L.f=0});
