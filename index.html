@@ -77,8 +77,8 @@ body.vault-on .isec,body.vault-on .nodes{display:none}
 .kp input.hit{border-color:#3dff6e;color:#3dff6e}
 #vgo{all:unset;cursor:pointer;display:table;margin:12px auto 0;padding:9px 18px;border:1px solid var(--acc);background:var(--acc-soft);color:#fff;font-size:9.5px;letter-spacing:.24em}
 #vgo:hover{background:var(--acc-tape)}
-.vhint{text-align:center;margin-top:9px;font-size:9px;letter-spacing:.08em;color:var(--dim)}
-.vmsg{margin-top:7px;min-height:12px;font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-align:center}
+.vhint{text-align:center;margin-top:5px;font-size:9px;letter-spacing:.08em;color:var(--dim)}
+.vmsg{margin-top:8px;min-height:13px;line-height:13px;font-size:9.5px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);text-align:center}
 .vmsg.no{color:var(--acc)}
 .vmsg.ok{color:#3dff6e;text-shadow:0 0 8px rgba(61,255,110,.55),0 0 18px rgba(61,255,110,.25)}
 .vault.solved .vform,.vault.solved .vhint{display:none}
@@ -312,8 +312,8 @@ body.live #boot{opacity:0;visibility:hidden}
    <div class="kp" id="kp"><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 1">01</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 2">02</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Letra 3">03</label><label><input maxlength="1" placeholder="?" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="send" aria-label="Letra 4">04</label></div>
    <button type="button" id="vgo">FORZAR ACCESO</button>
   </div>
-  <div class="vhint">Cada pista 01-04 es una letra. La 05 confirma la palabra.</div>
   <div class="vmsg" id="vmsg"></div>
+  <div class="vhint">Cada pista 01-04 es una letra. La 05 confirma la palabra.</div>
   <button type="button" class="dbtn vdos" id="vdos">[ ABRIR EXPEDIENTE ]</button>
  </div>
  <div class="foot" id="foot"><span>EXPEDIENTE <b id="expt">CLASIFICADO</b></span><span id="expb">▯▯▯▯▯▯▯▯ 0%</span></div>
@@ -382,7 +382,7 @@ body.live #boot{opacity:0;visibility:hidden}
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
 // Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
 // Cambia BUILD cada vez que publiques.
-var BUILD="2026-12-29u";
+var BUILD="2026-12-29v";
 if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
  var m=t.match(/var BUILD="([^"]+)"/);
  // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
