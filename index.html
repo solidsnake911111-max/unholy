@@ -249,6 +249,14 @@ body.live #boot{opacity:0;visibility:hidden}
 
 <script>
 try{if(window.self!==window.top)document.body.classList.add("framed")}catch(e){document.body.classList.add("framed")}
+// Versión: si el navegador muestra una copia vieja guardada, se recarga sola con la última publicada.
+// Cambia BUILD cada vez que publiques.
+var BUILD="2026-12-29b";
+if(location.protocol.indexOf("http")===0)fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+ var m=t.match(/var BUILD="([^"]+)"/);
+ // (si ya se intentó con esa versión no vuelve a recargar, para no entrar en bucle)
+ if(m&&m[1]!==BUILD&&location.search.indexOf("v="+m[1])<0)location.replace(location.pathname+"?v="+m[1]);
+}).catch(function(){});
 (function(){"use strict";
 /* =================== EDITA AQUÍ TUS DATOS =================== */
 var CFG={
